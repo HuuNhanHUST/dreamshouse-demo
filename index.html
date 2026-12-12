@@ -266,11 +266,14 @@
     .crumb h1 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
     .crumb p { margin: 0; font-size: 13px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tb-right { display: flex; align-items: center; gap: 6px; }
-    .gps { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; color: var(--fg-2); }
+    .gps { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 260px; min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; color: var(--fg-2); }
     .gps .sd { background: var(--st-GREEN); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-GREEN) 18%, transparent); }
     .gps.warn { color: var(--st-RED); border-color: color-mix(in srgb, var(--st-RED) 35%, transparent); }
     .gps.warn .sd { background: var(--st-RED); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-RED) 18%, transparent); }
-    .gps .gps-txt { font-family: var(--mono); font-size: 11.5px; }
+    .gps .gps-txt { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
+    .gps-attribution { color: var(--fg-3); font-size: 10px; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+    .gps-attribution:hover { color: var(--brand-fg); text-decoration: underline; }
+    .gps-attribution .short { display: none; }
     .demo-tag { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--st-VIOLET); border: 1px solid color-mix(in srgb, var(--st-VIOLET) 35%, transparent); border-radius: 4px; padding: 1px 6px; }
 
     .content { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
@@ -301,8 +304,12 @@
       .bn-item.active::before { content: ''; position: absolute; top: -4px; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--brand-fg); }
     }
     @media (max-width: 640px) {
-      .crumb p, .gps .gps-txt, .hide-sm { display: none !important; }
-      .gps { padding: 0 9px; }
+      .crumb p, .hide-sm { display: none !important; }
+      .gps { max-width: 160px; padding: 0 8px; }
+      .gps .gps-txt { max-width: 112px; }
+      .gps-attribution { font-size: 9px; }
+      .gps-attribution .long { display: none; }
+      .gps-attribution .short { display: inline; }
       .btn, .input, .select { height: 40px; }
       .btn-sm { height: 32px; }
     }
@@ -972,6 +979,7 @@
         <div class="tb-right">
           <span id="demoPill" class="demo-tag hidden">DEMO</span>
           <button id="gpsBadge" class="gps warn" onclick="startGpsTracking(true)" title="Bấm để cập nhật vị trí GPS"><i class="sd"></i><span class="gps-txt">Đang lấy GPS…</span></button>
+          <a id="gpsAttribution" class="gps-attribution hidden" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" aria-label="© OpenStreetMap contributors" title="Dữ liệu địa điểm © OpenStreetMap contributors"><span class="long">© OpenStreetMap contributors</span><span class="short">© OSM contributors</span></a>
           <button class="icon-btn" id="btnRefresh" onclick="refreshAllData()" aria-label="Làm mới dữ liệu" title="Làm mới (R)"><svg class="ic"><use href="#i-refresh"/></svg></button>
           <button class="icon-btn hide-desktop" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối"><svg class="ic theme-ic"><use href="#i-moon"/></svg></button>
           <button class="icon-btn hide-desktop" onclick="handleLogout()" aria-label="Đăng xuất"><svg class="ic"><use href="#i-logout"/></svg></button>
@@ -1394,7 +1402,7 @@
     user: null, todayStr: '', targetDate: '',
     sheets: [], rooms: [], kpiFilter: 'BOOKED',
     activeTab: 'cards', activeGridSheet: '', gridData: null,
-    gps: { ok: false, lat: null, lng: null, acc: null, text: 'Chưa có GPS', watchId: null },
+    gps: { ok: false, lat: null, lng: null, acc: null, text: 'Chưa có GPS', place: '', placeError: '', watchId: null },
     editCtx: null, modalRoom: null,
     camStream: null, tmSource: null, tmTime: null, capturedDataUrl: '',
     activeFolderFilter: 'ALL', users: [], logs: [], editingUser: null, loadSeq: 0,
@@ -1404,6 +1412,11 @@
   const byId = (id) => document.getElementById(id);
   const icon = (name, cls) => `<svg class="ic ${cls || ''}"><use href="#i-${name}"/></svg>`;
   const SPIN = '<span class="spinner"></span>';
+  const gpsPlaceCache = new Map();
+  let gpsPlaceLookupSequence = 0;
+  let gpsPlaceLookupTimer = null;
+  let gpsPlaceLastRequestAt = 0;
+  let gpsPlaceLastPoint = null;
 
   /* =========================================================================
      GỌI SERVER: google.script.run → Promise (ngoài Apps Script dùng dữ liệu mẫu)
@@ -1561,7 +1574,15 @@
       STATE.gps.text = 'Thiết bị không hỗ trợ GPS';
       return updateGpsUI(false, 'Trình duyệt của bạn không hỗ trợ định vị GPS.');
     }
-    if (isManualRetry) STATE.gps.sample = false;
+    if (isManualRetry) {
+      STATE.gps.sample = false;
+      STATE.gps.place = '';
+      STATE.gps.placeError = '';
+      gpsPlaceLastPoint = null;
+      gpsPlaceLookupSequence++;
+      if (gpsPlaceLookupTimer !== null) clearTimeout(gpsPlaceLookupTimer);
+      gpsPlaceLookupTimer = null;
+    }
     if (STATE.gps.watchId !== null) navigator.geolocation.clearWatch(STATE.gps.watchId);
     STATE.gps.watchId = navigator.geolocation.watchPosition(
       pos => {
@@ -1571,12 +1592,19 @@
         STATE.gps.acc = Math.round(pos.coords.accuracy);
         STATE.gps.text = `${STATE.gps.lat}, ${STATE.gps.lng} (±${STATE.gps.acc}m)`;
         updateGpsUI(true);
+        lookupGpsPlace(STATE.gps.lat, STATE.gps.lng);
         if (isManualRetry) { showToast('Đã cập nhật vị trí GPS.', 'ok'); isManualRetry = false; }
       },
       err => {
         if (STATE.gps.sample) return; // đang dùng vị trí mẫu
+        gpsPlaceLookupSequence++;
+        if (gpsPlaceLookupTimer !== null) clearTimeout(gpsPlaceLookupTimer);
+        gpsPlaceLookupTimer = null;
+        gpsPlaceLastPoint = null;
         STATE.gps.ok = false;
         STATE.gps.text = 'Chưa bật GPS';
+        STATE.gps.place = '';
+        STATE.gps.placeError = '';
         updateGpsUI(false, err.code === 1
           ? 'Bạn đang chặn quyền Vị trí. Bấm biểu tượng ổ khóa trên thanh địa chỉ, chọn "Cho phép Vị trí", rồi bấm nút bên dưới.'
           : 'Không lấy được tín hiệu GPS. Hãy bật Dịch vụ vị trí trên thiết bị rồi thử lại.');
@@ -1588,19 +1616,34 @@
   function updateGpsUI(isOk, errMsg) {
     const badge = byId('gpsBadge');
     if (isOk) {
+      const locationLabel = STATE.gps.sample
+        ? STATE.gps.place
+        : STATE.gps.place || (STATE.gps.placeError ? 'Không tra được địa điểm' : 'Đang tìm địa điểm…');
       badge.className = 'gps';
-      badge.querySelector('.gps-txt').textContent = `${STATE.gps.lat}, ${STATE.gps.lng}`;
-      badge.title = `Vị trí: ${STATE.gps.text} · bấm để cập nhật`;
+      badge.querySelector('.gps-txt').textContent = locationLabel;
+      badge.title = STATE.gps.sample
+        ? `Vị trí mẫu: ${STATE.gps.text} · điểm đại diện, không phải tòa cụ thể.`
+        : STATE.gps.place
+          ? `Địa điểm: ${STATE.gps.place} · Tọa độ GPS: ${STATE.gps.text} · Tên do OpenStreetMap cung cấp. Bấm để cập nhật.`
+          : STATE.gps.placeError
+            ? `${STATE.gps.placeError} Tọa độ GPS: ${STATE.gps.text} · Bấm GPS để thử lại.`
+            : `Đang tra tên địa điểm bằng OpenStreetMap · Tọa độ GPS: ${STATE.gps.text}`;
+      byId('gpsAttribution').classList.toggle('hidden', !STATE.gps.place || STATE.gps.sample);
       byId('loginGpsNotice').className = 'gps-line ok';
       byId('loginGpsText').textContent = STATE.gps.sample
         ? `Đang dùng GPS mẫu · ${STATE.gps.text}`
-        : `Đã bật định vị · ${STATE.gps.text}`;
+        : STATE.gps.place
+          ? `Đã bật định vị · ${STATE.gps.place} · OpenStreetMap`
+          : STATE.gps.placeError
+            ? `${STATE.gps.placeError} Tọa độ vẫn được ghi nhận.`
+            : 'Đã bật định vị · Đang tra tên địa điểm qua OpenStreetMap…';
       byId('loginGpsSample').classList.add('hidden');
       byId('gpsBanner').classList.add('hidden');
       closeModal('gpsBlockOverlay');
     } else {
       badge.className = 'gps warn';
       badge.querySelector('.gps-txt').textContent = 'Chưa bật GPS';
+      byId('gpsAttribution').classList.add('hidden');
       byId('loginGpsNotice').className = 'gps-line bad';
       byId('loginGpsText').textContent = errMsg || 'Chưa bật GPS.';
       if (IS_DEMO) {
@@ -1617,6 +1660,83 @@
     }
   }
 
+  function distanceBetweenGpsPoints(a, b) {
+    const radians = value => value * Math.PI / 180;
+    const dLat = radians(b.lat - a.lat);
+    const dLng = radians(b.lng - a.lng);
+    const lat1 = radians(a.lat);
+    const lat2 = radians(b.lat);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  function getGpsPlaceName(result) {
+    const address = result.address || {};
+    const place = result.name || address.building || address.amenity || address.office ||
+      address.shop || address.tourism || address.leisure || address.road ||
+      address.neighbourhood || address.suburb || address.city_district ||
+      address.town || address.city || address.village || '';
+    const area = address.suburb || address.city_district || address.city || address.town || '';
+    const label = [place, area].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
+    return label || String(result.display_name || '').split(',').slice(0, 2).join(', ').trim();
+  }
+
+  function lookupGpsPlace(lat, lng) {
+    const point = { lat: Number(lat), lng: Number(lng) };
+    if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng) || STATE.gps.sample) return;
+    if (gpsPlaceLastPoint && distanceBetweenGpsPoints(gpsPlaceLastPoint, point) < 100) return;
+
+    gpsPlaceLastPoint = point;
+    STATE.gps.place = '';
+    STATE.gps.placeError = '';
+    updateGpsUI(true);
+    const sequence = ++gpsPlaceLookupSequence;
+    if (gpsPlaceLookupTimer !== null) clearTimeout(gpsPlaceLookupTimer);
+    const cacheKey = `${point.lat.toFixed(3)},${point.lng.toFixed(3)}`;
+    const cachedPlace = gpsPlaceCache.get(cacheKey);
+    if (cachedPlace) {
+      STATE.gps.place = cachedPlace;
+      return updateGpsUI(true);
+    }
+
+    const delay = Math.max(0, 1000 - (Date.now() - gpsPlaceLastRequestAt));
+    gpsPlaceLookupTimer = setTimeout(() => {
+      gpsPlaceLookupTimer = null;
+      if (sequence !== gpsPlaceLookupSequence || STATE.gps.sample) return;
+      gpsPlaceLastRequestAt = Date.now();
+      const query = new URLSearchParams({
+        format: 'jsonv2',
+        lat: String(point.lat),
+        lon: String(point.lng),
+        zoom: '18',
+        addressdetails: '1',
+        'accept-language': 'vi'
+      });
+      fetch(`https://nominatim.openstreetmap.org/reverse?${query}`)
+        .then(response => {
+          if (!response.ok) throw new Error(`OpenStreetMap trả về lỗi ${response.status}.`);
+          return response.json();
+        })
+        .then(result => {
+          if (sequence !== gpsPlaceLookupSequence || STATE.gps.sample) return;
+          const place = getGpsPlaceName(result);
+          if (!place) throw new Error('OpenStreetMap không trả về tên địa điểm cho vị trí này.');
+          gpsPlaceCache.set(cacheKey, place);
+          if (gpsPlaceCache.size > 100) gpsPlaceCache.delete(gpsPlaceCache.keys().next().value);
+          STATE.gps.place = place;
+          STATE.gps.placeError = '';
+          updateGpsUI(true);
+        })
+        .catch(error => {
+          if (sequence !== gpsPlaceLookupSequence || STATE.gps.sample) return;
+          STATE.gps.place = '';
+          STATE.gps.placeError = error instanceof Error ? error.message : 'Không kết nối được OpenStreetMap.';
+          updateGpsUI(true);
+          showToast('Không tra được tên địa điểm. Tọa độ GPS vẫn được giữ lại; bấm GPS để thử lại.', 'err');
+        });
+    }, delay);
+  }
+
   function sampleGpsForArea(area) {
     return area === 'Q9'
       ? { lat: '10.842800', lng: '106.838200', place: 'Vinhomes Grand Park' }
@@ -1626,7 +1746,10 @@
   function useSampleGps() {
     const { lat, lng, place } = sampleGpsForArea(STATE.user && STATE.user.area);
     if (STATE.gps.watchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(STATE.gps.watchId); STATE.gps.watchId = null; }
-    Object.assign(STATE.gps, { ok: true, sample: true, lat, lng, acc: null, text: `${lat}, ${lng} (vị trí mẫu · điểm đại diện ${place})` });
+    gpsPlaceLookupSequence++;
+    if (gpsPlaceLookupTimer !== null) clearTimeout(gpsPlaceLookupTimer);
+    gpsPlaceLookupTimer = null;
+    Object.assign(STATE.gps, { ok: true, sample: true, lat, lng, acc: null, place, placeError: '', text: `${lat}, ${lng} (vị trí mẫu · điểm đại diện ${place})` });
     updateGpsUI(true);
     showToast(`Đang dùng GPS mẫu tại điểm đại diện ${place}.`, 'ok');
   }
