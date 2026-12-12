@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
        TOKENS — trung tính ấm, đường kẻ mảnh, màu thương hiệu dùng tiết chế
@@ -18,11 +18,11 @@
       --font: 'DM Sans', 'Segoe UI', sans-serif;
       --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
-      --brand: #8C5F4A;
-      --brand-hover: #754A38;
-      --brand-fg: #76503F;
-      --brand-tint: #F4E9E0;
-      --accent: #B77A58;
+      --brand: #7D2A14;
+      --brand-hover: #682210;
+      --brand-fg: #7D2A14;
+      --brand-tint: #F8EFEA;
+      --accent: #F58E16;
 
       --bg: #F7F2EC;
       --panel: #FFFCF8;
@@ -34,7 +34,7 @@
       --fg-2: #51443B;
       --fg-3: #6C5F55;
       --fg-4: #786A60;
-      --ring: 0 0 0 3px rgba(140, 95, 74, .20);
+      --ring: 0 0 0 3px rgba(125, 42, 20, .20);
 
       --st-GREEN: #16A34A;
       --st-YELLOW: #CA8A04;
@@ -43,7 +43,7 @@
       --st-BLUE: #0891B2;
       --st-EMPTY: #A8A29E;
       --st-VIOLET: #8A654C;
-      --st-BRAND: #8C5F4A;
+      --st-BRAND: #7D2A14;
 
       --r-sm: 6px;
       --r: 8px;
@@ -54,11 +54,11 @@
       --ease: cubic-bezier(.2, .8, .2, 1);
     }
     [data-theme="dark"] {
-      --brand: #A87358;
-      --brand-hover: #C18A6D;
-      --brand-fg: #E2B79F;
-      --brand-tint: rgba(226, 183, 159, .14);
-      --accent: #D69A73;
+      --brand: #A84A2D;
+      --brand-hover: #C86442;
+      --brand-fg: #F0AC89;
+      --brand-tint: rgba(240, 172, 137, .14);
+      --accent: #FFB45D;
       --bg: #171310;
       --panel: #211B17;
       --subtle: #2B231F;
@@ -70,7 +70,7 @@
       --fg-3: #BBA99C;
       --fg-4: #A69487;
       --ring: 0 0 0 3px rgba(226, 183, 159, .24);
-      --st-BRAND: #E2B79F;
+      --st-BRAND: #F0AC89;
       --st-EMPTY: #A69487;
       --shadow-pop: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px -8px rgba(0,0,0,.6);
       color-scheme: dark;
@@ -197,13 +197,14 @@
     #loginScreen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
     .login-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px 20px; }
     .wordmark { display: flex; flex-direction: column; line-height: 1.05; }
-    .wordmark b { font-size: 13.5px; font-weight: 700; letter-spacing: 0; color: var(--fg); }
-    .wordmark i { font-style: normal; font-family: 'Dancing Script', cursive; font-size: 14px; color: var(--accent); }
+    .wordmark b { font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--fg); }
+    .wordmark i { font-family: 'Dancing Script', cursive; font-size: 16px; font-weight: 600; color: var(--accent); }
     .login-form { width: 100%; max-width: 420px; margin: auto 0; }
     .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
-    .login-brand svg { width: 96px; height: auto; margin-bottom: 12px; }
-    .login-brand .bn { font-size: 21px; font-weight: 700; letter-spacing: 0; color: var(--fg); line-height: 1.1; }
-    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--accent); line-height: 1.2; margin-top: 2px; }
+    .login-brand svg { width: 260px; height: auto; margin-bottom: 0; }
+    .login-brand .bn { font-size: 27px; font-weight: 700; letter-spacing: .2px; color: #171412; line-height: 1.1; }
+    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; color: #171412; line-height: 1.1; margin-top: 0; }
+    [data-theme="dark"] .login-brand .bn, [data-theme="dark"] .login-brand .bs { color: var(--fg); }
     .login-brand .bt { font-size: 12.5px; color: var(--fg-3); margin-top: 8px; }
     .login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 22px; box-shadow: 0 1px 2px rgba(12,10,9,.04), 0 12px 32px -16px rgba(12,10,9,.12); }
     .login-card h1 { font-size: 22px; font-weight: 600; letter-spacing: 0; margin: 0 0 4px; text-align: center; }
@@ -232,7 +233,7 @@
       .login-main { padding: 28px 16px 16px; }
       .login-card { padding: 22px 18px 18px; border-radius: 14px; }
       .login-brand { margin-bottom: 20px; }
-      .login-brand svg { width: 84px; }
+      .login-brand svg { width: min(230px, 72vw); }
       #loginEmail { font-size: 16px; }
     }
 
@@ -281,8 +282,6 @@
     .section-gap { height: 16px; }
     .bottom-nav { display: none; }
     @media (min-width: 1025px) { .hide-desktop { display: none !important; } }
-    [data-theme="dark"] .brandmark path:not([fill="#F58E16"]) { fill: #D69A73; }
-
     @media (max-width: 1024px) {
       .sidebar { display: none; }
       .main { margin-left: 0; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
@@ -691,16 +690,13 @@
     .sidebar .wordmark b, .sidebar .nav-item, .sidebar .sb-actions .btn { color: #49372E; }
     .sidebar .wordmark i { color: var(--accent); }
     .sidebar .nav-label, .sidebar .nav-item .ic, .sidebar .me .s { color: #79695D; }
-    .sidebar .nav-item:hover { background: rgba(140,95,74,.08); color: var(--fg); }
-    .sidebar .nav-item.active { background: rgba(140,95,74,.13); border-color: rgba(140,95,74,.16); color: var(--fg); box-shadow: none; }
+    .sidebar .nav-item:hover { background: rgba(125,42,20,.08); color: var(--fg); }
+    .sidebar .nav-item.active { background: rgba(125,42,20,.12); border-color: rgba(125,42,20,.16); color: var(--fg); box-shadow: none; }
     .sidebar .nav-item.active .ic { color: var(--brand-fg); }
     .sidebar .sb-actions .btn .ic { color: #79695D; }
     .sidebar .sb-foot { border-color: #E1D2C5; }
     .sidebar .avatar.brand { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .brandmark path:not([fill="#F58E16"]) { fill: #76503F; }
-    .brandmark path[fill="#F58E16"] { fill: #B77A58; }
-    .sidebar .brandmark path:not([fill="#F58E16"]) { fill: #76503F; }
-    .sidebar .brandmark path[fill="#F58E16"] { fill: #B77A58; }
+    .brandmark { display: block; flex: none; }
     [data-theme="dark"] .sidebar { background: #261D18; border-color: #43352D; }
     [data-theme="dark"] .sidebar .wordmark b,
     [data-theme="dark"] .sidebar .nav-item,
@@ -712,8 +708,6 @@
     [data-theme="dark"] .sidebar .nav-item.active { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.1); color: #fff; }
     [data-theme="dark"] .sidebar .nav-item.active .ic { color: #E2B79F; }
     [data-theme="dark"] .sidebar .sb-foot { border-color: #43352D; }
-    [data-theme="dark"] .sidebar .brandmark path:not([fill="#F58E16"]) { fill: #F3E9E0; }
-    [data-theme="dark"] .sidebar .brandmark path[fill="#F58E16"] { fill: #D69A73; }
     .demo-tag { color: var(--brand-fg); border-color: color-mix(in srgb, var(--brand-fg) 35%, transparent); }
     .content { max-width: 1600px; padding-top: 24px; }
     .topbar-inner { max-width: 1600px; }
@@ -756,15 +750,14 @@
       column-gap: clamp(36px, 7vw, 100px);
       row-gap: 22px;
     }
-    .login-brand { grid-area: brand; align-items: flex-start; text-align: left; margin: 0; }
-    .login-brand svg { width: 76px; margin: 0 0 18px; }
+    .login-brand { grid-area: brand; align-items: center; text-align: center; margin: 0; }
     .login-brand .bn { font-size: 27px; letter-spacing: 0; }
-    .login-brand .bs { font-family: 'DM Serif Display', Georgia, serif; font-size: 25px; color: var(--brand); font-style: italic; }
+    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; color: #171412; }
     .login-brand .bt { max-width: 360px; margin-top: 14px; font-size: 14px; line-height: 1.6; }
     .login-card { grid-area: form; border-radius: 12px; padding: 30px; border-color: #E5D8CD; box-shadow: 0 14px 36px -24px rgba(75,55,42,.20); }
-    .login-card h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; letter-spacing: 0; text-align: left; }
-    .login-card .lead { text-align: left; margin-bottom: 24px; }
-    .login-card .gps-line { justify-content: flex-start; }
+    .login-card h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; letter-spacing: 0; text-align: center; }
+    .login-card .lead { text-align: center; margin-bottom: 24px; }
+    .login-card .gps-line { justify-content: center; }
     .demo-acc { grid-area: demo; margin: 0; }
     .demo-acc h4 { color: var(--fg-2); }
     .demo-acc h4::before { display: none; }
@@ -777,9 +770,9 @@
       .login-main { padding: 30px 16px 18px; }
       .login-form { max-width: 480px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "form" "demo"; gap: 18px; }
       .login-brand { align-items: center; text-align: center; }
-      .login-brand svg { width: 58px; margin-bottom: 10px; }
+      .login-brand svg { width: min(230px, 72vw); margin-bottom: 0; }
       .login-brand .bn { font-size: 22px; }
-      .login-brand .bs { font-size: 20px; }
+      .login-brand .bs { font-size: 30px; }
       .login-brand .bt { margin-top: 8px; font-size: 12.5px; }
       .login-card { padding: 24px 20px 20px; }
       .login-card h1, .login-card .lead { text-align: center; }
@@ -844,6 +837,13 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="brand-roof" viewBox="0 0 400 320">
+      <g transform="translate(0 -27) scale(1 1.2)">
+        <path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/>
+        <path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/>
+        <path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/>
+      </g>
+    </symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
     <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
@@ -887,8 +887,8 @@
   <section class="login-main">
     <div class="login-form">
       <div class="login-brand" id="loginLogoWrap">
-        <svg class="brandmark" viewBox="0 0 400 260" aria-hidden="true"><path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/><path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/><path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/></svg>
-        <div class="bn">DREAM'S HOUSE</div>
+        <svg class="brandmark" viewBox="0 0 400 320" role="img" aria-label="Logo Dream’s House"><use href="#brand-roof"/></svg>
+        <div class="bn">DREAM’S HOUSE</div>
         <div class="bs">Going Home</div>
         <div class="bt">Tra cứu BAC BOOKING · Lưới Sheet 2 chiều · GPS &amp; Timemark</div>
       </div>
@@ -948,8 +948,8 @@
 <div id="mainApp" class="hidden">
   <aside class="sidebar">
     <div class="sb-head">
-      <svg class="brandmark" width="30" height="21" viewBox="0 0 400 260" aria-hidden="true"><path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/><path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/><path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/></svg>
-      <div class="wordmark"><b>DREAM'S HOUSE</b><i>Going Home</i></div>
+      <svg class="brandmark" width="40" height="32" viewBox="0 0 400 320" aria-hidden="true"><use href="#brand-roof"/></svg>
+      <div class="wordmark"><b>DREAM’S HOUSE</b><i>Going Home</i></div>
     </div>
     <nav id="sideNav" aria-label="Điều hướng chính"></nav>
     <div class="sb-foot">
@@ -967,7 +967,7 @@
   <div class="main">
     <header class="topbar">
       <div class="topbar-inner">
-        <svg class="tb-mark brandmark" width="28" height="20" viewBox="0 0 400 260" aria-hidden="true"><path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/><path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/><path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/></svg>
+        <svg class="tb-mark brandmark" width="32" height="26" viewBox="0 0 400 320" aria-hidden="true"><use href="#brand-roof"/></svg>
         <div class="crumb"><h1 id="pageTitle">Tra cứu phòng</h1><p id="pageSub"></p></div>
         <div class="tb-right">
           <span id="demoPill" class="demo-tag hidden">DEMO</span>
