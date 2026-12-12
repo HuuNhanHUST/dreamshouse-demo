@@ -319,18 +319,17 @@
     .date-field .wd { font-size: 12.5px; color: var(--fg-3); white-space: nowrap; }
     .date-field input { border: none; background: transparent; padding: 0; font-size: 13.5px; font-weight: 600; outline: none; cursor: pointer; width: 118px; color: var(--fg); }
     .date-field input::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
-    .tb-search { width: 300px; }
-    .tb-select { width: auto; min-width: 150px; height: 34px; }
+    .tb-search { width: 230px; }
+    .tb-select { width: auto; min-width: 140px; height: 34px; }
     .toolbar .sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 2px; }
     .edit-mode { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg-3); }
     .edit-mode .ic { color: var(--fg-3); }
     .edit-mode.on .ic { color: var(--st-GREEN); }
-    @media (max-width: 1180px) { .tb-search { width: 240px; } }
+    @media (max-width: 1180px) { .tb-search { width: 200px; } }
     @media (max-width: 760px) {
       .toolbar { gap: 8px; }
       .datebox { flex: 1 1 0; min-width: 0; height: 40px; }
       .date-field { padding: 0 6px; }
-      .date-field .wd { display: none; }
       .datebox .icon-btn { height: 38px; width: 38px; }
       .date-field { flex: 1; justify-content: center; }
       .tb-search { width: 100%; order: 5; }
@@ -597,6 +596,81 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @keyframes toastOut { to { opacity: 0; transform: translateY(4px); } }
     @media (max-width: 1024px) { #toasts { left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); align-items: stretch; } .toast { max-width: none; } }
+
+    /* ==========================================================================
+       CHIP, TÀI KHOẢN DEMO, MỐC NGÀY, GPS MẪU
+       ========================================================================== */
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel); font-size: 12.5px; font-weight: 500; color: var(--fg-2); white-space: nowrap; flex: none; transition: background .12s, color .12s; }
+    .chip:hover { background: var(--hover); color: var(--fg); }
+    .chip .sub { color: var(--fg-4); font-weight: 400; }
+    .chip.active { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .chip.active .sub { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+    .chip.today:not(.active) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: #B45309; }
+    [data-theme="dark"] .chip.today:not(.active) { color: #FBBF24; }
+
+    .demo-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; padding: 8px 10px; border: 1px dashed var(--line-2); border-radius: var(--r); font-size: 12.5px; color: var(--fg-3); }
+    .demo-bar .lbl { margin-right: 4px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+    .milestones { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; font-size: 12px; color: var(--fg-3); }
+    .milestones .lbl { margin-right: 2px; white-space: nowrap; flex: none; }
+    #daySeg button { height: 28px; }
+
+    .gps-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--st-YELLOW) 45%, transparent); background: color-mix(in srgb, var(--st-YELLOW) 8%, var(--panel)); font-size: 13px; color: var(--fg-2); }
+    .gps-banner > .ic { color: var(--st-YELLOW); }
+    .gps-banner .grow { flex: 1; min-width: 220px; }
+    .gps-banner b { color: var(--fg); font-weight: 600; }
+
+    .demo-acc { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .demo-acc h4 { margin: 0 0 10px; font-size: 12.5px; font-weight: 500; color: var(--fg-3); }
+    .acc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); text-align: left; transition: background .12s, border-color .12s; }
+    .acc:hover { background: var(--subtle); border-color: var(--line-2); }
+    .acc .meta { flex: 1; min-width: 0; }
+    .acc .n { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acc .n span { font-weight: 400; color: var(--fg-3); }
+    .acc .e { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+    .acc.locked { opacity: .65; }
+    .tag-red { color: var(--st-RED); border-color: color-mix(in srgb, var(--st-RED) 30%, transparent); background: color-mix(in srgb, var(--st-RED) 6%, transparent); }
+
+    /* Thẻ phòng */
+    .rl.cards .rl-head { display: none; }
+    .rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; padding: 16px; }
+    .rc { display: flex; flex-direction: column; gap: 9px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); cursor: pointer; transition: border-color .12s, box-shadow .12s; min-width: 0; }
+    .rc:hover { border-color: var(--line-2); box-shadow: 0 4px 14px -6px rgba(12,10,9,.14); }
+    .rc:focus-visible { box-shadow: var(--ring); }
+    .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .rc-top .st { font-size: 12px; white-space: normal; text-align: right; }
+    .rc-code { min-width: 0; }
+    .rc-code b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; display: block; }
+    .rc-code div { font-size: 12px; color: var(--fg-3); margin-top: 1px; }
+    .rc-guest { font-weight: 600; font-size: 14px; }
+    .rc-meta { font-size: 12.5px; color: var(--fg-3); }
+    .rc-meta b { color: var(--fg-2); font-weight: 500; }
+    .rc-io { display: grid; gap: 6px; }
+    .rc-io > div { padding: 8px 10px; border-radius: var(--r-sm); background: var(--subtle); border: 1px solid var(--line); font-size: 12.5px; color: var(--fg-2); }
+    .rc-io span { display: block; font-size: 11.5px; font-weight: 500; margin-bottom: 1px; }
+    .rc-io .o span { color: var(--st-ORANGE); }
+    .rc-io .i span { color: var(--st-RED); }
+    .rc-io b { font-weight: 600; color: var(--fg); }
+    .rc .tl15 { margin-top: auto; padding-top: 2px; }
+    @media (max-width: 640px) { .rc-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
+
+    /* Lưới: hàng chữ cột như Excel */
+    .gs thead tr.letters th { top: 0; height: 22px; padding: 0 6px; background: #F3F4F6; color: #6B7280; font-size: 11px; font-weight: 500; }
+    .gs thead tr.codes th { top: 22px; }
+
+    /* Timemark */
+    .clock { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--fg); color: var(--bg); font-variant-numeric: tabular-nums; }
+    .cam-actions .span2 { grid-column: 1 / -1; }
+    .drive-path { display: flex; align-items: center; gap: 6px; padding: 12px 16px 0; font-size: 12px; color: var(--fg-3); flex-wrap: wrap; }
+    .drive-path b { color: var(--fg-2); font-weight: 500; }
+
+    @media (max-width: 760px) {
+      .milestones { order: 7; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .milestones::-webkit-scrollbar, .demo-bar::-webkit-scrollbar { display: none; }
+      .demo-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .toolbar .datebox { flex: 1 1 100%; }
+      #daySeg { width: 100%; }
+      #daySeg button { flex: 1; height: 34px; }
+    }
   </style>
 </head>
 <body>
@@ -682,8 +756,12 @@
       </form>
 
       <div id="loginMsg" class="msg hidden" role="status"></div>
-      <div class="gps-line" id="loginGpsNotice"><i class="sd"></i><span id="loginGpsText">Đang bật định vị GPS để ghi nhận vị trí làm việc…</span></div>
-      <div id="demoNote" class="demo-note hidden">Bản xem thử: trang đang mở ngoài Google Apps Script nên dùng dữ liệu mẫu. Nhập Gmail bất kỳ và 6 số bất kỳ.</div>
+      <div class="gps-line" id="loginGpsNotice"><i class="sd"></i><span><span id="loginGpsText">Đang bật định vị GPS để ghi nhận vị trí làm việc…</span> <button type="button" class="link-btn hidden" id="loginGpsSample" onclick="useSampleGps()" style="padding:0;font-size:12.5px;text-decoration:underline;text-underline-offset:3px">Chọn vị trí mẫu</button></span></div>
+      <div id="demoNote" class="demo-acc hidden">
+        <h4>Đăng nhập nhanh bằng tài khoản demo</h4>
+        <div id="demoAccounts"></div>
+        <p class="hint" style="margin:8px 0 0">Bản xem thử dùng dữ liệu mẫu, không gửi email thật. Cũng có thể nhập Gmail bất kỳ và 6 số bất kỳ.</p>
+      </div>
     </div>
 
     <div class="login-foot"><span>© DREAM'S HOUSE</span><span>Booking · Timemark</span></div>
@@ -741,6 +819,14 @@
     </header>
 
     <main class="content">
+      <div id="demoSwitch" class="demo-bar hidden"></div>
+      <div id="gpsBanner" class="gps-banner hidden" role="status">
+        <svg class="ic"><use href="#i-pin"/></svg>
+        <span class="grow"><b>Chưa có định vị GPS.</b> <span id="gpsBannerText"></span> Timemark và Nhật ký cần vị trí để ghi nhận.</span>
+        <button class="btn btn-sm" onclick="startGpsTracking(true)">Thử bật lại GPS</button>
+        <button class="btn btn-sm btn-primary" onclick="useSampleGps()">Chọn vị trí mẫu</button>
+      </div>
+
       <!-- THANH CÔNG CỤ NGÀY & BỘ LỌC -->
       <section id="bookingToolbar" class="toolbar">
         <div class="datebox">
@@ -751,7 +837,11 @@
           </label>
           <button class="icon-btn" onclick="shiftDate(1)" aria-label="Ngày sau" title="Ngày sau (→)"><svg class="ic"><use href="#i-right"/></svg></button>
         </div>
-        <button class="btn" onclick="goToday()">Hôm nay</button>
+        <div class="seg" id="daySeg" aria-label="Chọn nhanh ngày">
+          <button type="button" data-day="-1">Hôm qua</button>
+          <button type="button" data-day="0">Hôm nay</button>
+          <button type="button" data-day="1">Ngày mai</button>
+        </div>
         <span class="sep"></span>
         <div class="input-icon tb-search">
           <svg class="ic"><use href="#i-search"/></svg>
@@ -768,7 +858,8 @@
         </select>
         <div class="grow"></div>
         <span id="editModeBadge" class="edit-mode hide-sm"></span>
-        <button class="btn hide-sm" onclick="copyZaloReport()"><svg class="ic"><use href="#i-copy"/></svg>Copy báo cáo</button>
+        <button class="btn hide-sm" onclick="copyZaloReport()"><svg class="ic"><use href="#i-copy"/></svg>Copy báo cáo Zalo</button>
+        <div class="milestones" id="milestones"></div>
       </section>
 
       <!-- TAB 1: TRA CỨU -->
@@ -796,9 +887,13 @@
             <div class="tools">
               <span class="updated"><svg class="ic ic-sm"><use href="#i-clock"/></svg><span id="updatedLabel">—</span></span>
               <button class="btn btn-sm" data-kpi="ALL" id="chipAll">Xem tất cả</button>
+              <div class="seg" id="viewSeg" aria-label="Kiểu hiển thị">
+                <button type="button" data-view="table">Bảng</button>
+                <button type="button" data-view="cards">Thẻ</button>
+              </div>
             </div>
           </div>
-          <div class="rl">
+          <div class="rl" id="roomList">
             <div class="rl-head"><span>Mã căn</span><span>Trạng thái</span><span>Khách</span><span>Lưu trú</span><span>15 ngày</span><span>Ghi chú</span></div>
             <div id="roomGrid"></div>
           </div>
@@ -810,6 +905,7 @@
         <div class="panel">
           <div class="panel-hd">
             <div class="seg" id="gridSheetPills" role="tablist" aria-label="Chọn sheet"></div>
+            <span class="hint" id="gridRange" style="margin-left:auto"></span>
             <select id="gridDaysCount" class="select" style="width:auto;height:32px" onchange="loadGridSheet()" aria-label="Số ngày hiển thị">
               <option value="16">16 ngày</option>
               <option value="24">24 ngày</option>
@@ -836,7 +932,7 @@
       <section id="tabTimemark" class="hidden">
         <div class="tm-layout">
           <div class="panel">
-            <div class="panel-hd"><h2>Chụp ảnh mới</h2></div>
+            <div class="panel-hd"><h2>Chụp ảnh đóng dấu Timemark</h2><span class="clock" id="tmClock">--:--:--</span></div>
             <div class="panel-bd">
               <div class="camera-box">
                 <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
@@ -853,6 +949,7 @@
                   <svg class="ic"><use href="#i-image"/></svg>Chọn ảnh
                   <input type="file" id="photoFileInput" accept="image/*" capture="environment" onchange="handleFilePhoto(event)">
                 </label>
+                <button id="btnSamplePhoto" class="btn span2 hidden" onclick="snapSamplePhoto()"><svg class="ic"><use href="#i-image"/></svg>Chụp thử ảnh mẫu</button>
               </div>
               <div class="field">
                 <label class="label" for="tmRoomInput">Mã căn hộ</label>
@@ -886,6 +983,7 @@
               <button class="btn btn-sm" onclick="loadTimemarkPhotos(STATE.activeFolderFilter)"><svg class="ic"><use href="#i-refresh"/></svg>Tải lại</button>
             </div>
             <div id="folderChips" class="folder-tabs"></div>
+            <div id="drivePath" class="drive-path"></div>
             <div id="loadingPhotos" class="loader hidden"><span class="spinner"></span>Đang tải ảnh từ Google Drive…</div>
             <div id="photoGallery" class="photo-grid"></div>
           </div>
@@ -1101,8 +1199,8 @@
   })();
 
   const NAV = [
-    { id: 'cards',    label: 'Tra cứu phòng',  short: 'Tra cứu',  icon: 'calendar', sub: 'Tình trạng từng căn theo ngày' },
     { id: 'grid',     label: 'Lưới Sheet gốc', short: 'Lưới',     icon: 'table',    sub: 'Xem và sửa trực tiếp như trên BAC BOOKING' },
+    { id: 'cards',    label: 'Tra cứu & KPI',  short: 'Tra cứu',  icon: 'calendar', sub: 'Tình trạng từng căn theo ngày' },
     { id: 'timemark', label: 'Timemark',       short: 'Timemark', icon: 'camera',   sub: 'Ảnh đóng dấu giờ, GPS, nhân sự' },
     { id: 'admin',    label: 'Phân quyền',     short: 'Nhân sự',  icon: 'users',    sub: 'Tài khoản Gmail, chức vụ, khu vực', admin: true },
     { id: 'logs',     label: 'Nhật ký',        short: 'Nhật ký',  icon: 'list',     sub: 'Lịch sử thao tác và vị trí GPS', admin: true }
@@ -1137,7 +1235,8 @@
     gps: { ok: false, lat: null, lng: null, acc: null, text: 'Chưa có GPS', watchId: null },
     editCtx: null, modalRoom: null,
     camStream: null, tmSource: null, tmTime: null, capturedDataUrl: '',
-    activeFolderFilter: 'ALL', users: [], logs: [], editingUser: null, loadSeq: 0
+    activeFolderFilter: 'ALL', users: [], logs: [], editingUser: null, loadSeq: 0,
+    view: store.get('dreamshouse_view') === 'cards' ? 'cards' : 'table'
   };
 
   const byId = (id) => document.getElementById(id);
@@ -1165,7 +1264,15 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     if (CUSTOM_LOGO_URL) byId('loginLogoWrap').innerHTML = `<img src="${esc(CUSTOM_LOGO_URL)}" alt="DREAM'S HOUSE" style="max-height:44px;object-fit:contain">`;
-    if (IS_DEMO) { byId('demoNote').classList.remove('hidden'); byId('demoPill').classList.remove('hidden'); }
+    if (IS_DEMO) {
+      byId('demoNote').classList.remove('hidden');
+      byId('demoPill').classList.remove('hidden');
+      byId('btnSamplePhoto').classList.remove('hidden');
+      renderDemoAccounts();
+    }
+    setInterval(() => {
+      if (STATE.activeTab === 'timemark') byId('tmClock').textContent = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+    }, 1000);
 
     setupOtpBoxes();
     setupEvents();
@@ -1213,6 +1320,25 @@
     document.querySelectorAll('[data-note]').forEach(b => b.addEventListener('click', () => { byId('editNoteInput').value = b.dataset.note; byId('editNoteInput').focus(); }));
 
     byId('folderChips').addEventListener('click', e => { const c = e.target.closest('[data-folder]'); if (c) loadTimemarkPhotos(c.dataset.folder); });
+
+    byId('daySeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-day]'); if (!b) return;
+      byId('datePicker').value = addDaysJs(STATE.todayStr, Number(b.dataset.day));
+      onDateChanged();
+    });
+    byId('milestones').addEventListener('click', e => {
+      const b = e.target.closest('[data-goto]'); if (!b) return;
+      byId('datePicker').value = b.dataset.goto;
+      onDateChanged();
+    });
+    byId('viewSeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-view]'); if (!b) return;
+      STATE.view = b.dataset.view;
+      store.set('dreamshouse_view', STATE.view);
+      renderCards();
+    });
+    byId('demoAccounts').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) quickLogin(b.dataset.acc, false); });
+    byId('demoSwitch').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) quickLogin(b.dataset.acc, true); });
 
     byId('adminUsersBody').addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1272,6 +1398,7 @@
       STATE.gps.text = 'Thiết bị không hỗ trợ GPS';
       return updateGpsUI(false, 'Trình duyệt của bạn không hỗ trợ định vị GPS.');
     }
+    if (isManualRetry) STATE.gps.sample = false;
     if (STATE.gps.watchId !== null) navigator.geolocation.clearWatch(STATE.gps.watchId);
     STATE.gps.watchId = navigator.geolocation.watchPosition(
       pos => {
@@ -1284,10 +1411,7 @@
         if (isManualRetry) { showToast('Đã cập nhật vị trí GPS.', 'ok'); isManualRetry = false; }
       },
       err => {
-        if (IS_DEMO) {
-          Object.assign(STATE.gps, { ok: true, lat: '10.787100', lng: '106.716900', acc: 20, text: '10.787100, 106.716900 (±20m)' });
-          return updateGpsUI(true);
-        }
+        if (STATE.gps.sample) return; // đang dùng vị trí mẫu
         STATE.gps.ok = false;
         STATE.gps.text = 'Chưa bật GPS';
         updateGpsUI(false, err.code === 1
@@ -1306,17 +1430,84 @@
       badge.title = `Vị trí: ${STATE.gps.text} · bấm để cập nhật`;
       byId('loginGpsNotice').className = 'gps-line ok';
       byId('loginGpsText').textContent = `Đã bật định vị · ${STATE.gps.text}`;
+      byId('loginGpsSample').classList.add('hidden');
+      byId('gpsBanner').classList.add('hidden');
       closeModal('gpsBlockOverlay');
     } else {
       badge.className = 'gps warn';
       badge.querySelector('.gps-txt').textContent = 'Chưa bật GPS';
       byId('loginGpsNotice').className = 'gps-line bad';
       byId('loginGpsText').textContent = errMsg || 'Chưa bật GPS.';
+      if (IS_DEMO) {
+        // Bản xem thử: không chặn màn hình, cho chọn nhanh vị trí mẫu
+        byId('loginGpsSample').classList.remove('hidden');
+        byId('gpsBannerText').textContent = errMsg || '';
+        byId('gpsBanner').classList.remove('hidden');
+        return;
+      }
       if (STATE.user) {
         byId('gpsBlockMsg').textContent = errMsg || 'Vui lòng bật định vị GPS để tiếp tục sử dụng.';
         openModal('gpsBlockOverlay');
       }
     }
+  }
+
+  function useSampleGps() {
+    const q9 = STATE.user && STATE.user.area === 'Q9';
+    const [lat, lng, place] = q9 ? ['10.842800', '106.838200', 'Vinhomes Grand Park (Q9)'] : ['10.794600', '106.721900', 'Vinhomes Central Park'];
+    if (STATE.gps.watchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(STATE.gps.watchId); STATE.gps.watchId = null; }
+    Object.assign(STATE.gps, { ok: true, sample: true, lat, lng, acc: 15, text: `${lat}, ${lng} (±15m · vị trí mẫu ${place})` });
+    updateGpsUI(true);
+    showToast(`Đang dùng vị trí mẫu: ${place}.`, 'ok');
+  }
+
+  /* =========================================================================
+     TÀI KHOẢN DEMO (chỉ khi xem thử ngoài Apps Script)
+     ========================================================================= */
+  function shortName(name) { const w = String(name || '').trim().split(/\s+/); return w.slice(-2).join(' '); }
+
+  function renderDemoAccounts() {
+    byId('demoAccounts').innerHTML = Mock.accounts().map(u => {
+      const locked = u.status !== 'ACTIVE';
+      const roleTag = locked ? '<span class="tag tag-red">Đã khóa</span>'
+        : `<span class="tag ${u.role === 'ADMIN' ? 'tag-brand' : u.role === 'QUAN_LY' ? 'tag-ok' : ''}">${esc(ROLE_LABEL[u.role])}</span>`;
+      return `<button type="button" class="acc ${locked ? 'locked' : ''}" data-acc="${esc(u.email)}">
+        <span class="avatar">${esc(initials(u.name))}</span>
+        <span class="meta"><span class="n" style="display:block">${esc(u.name)} <span>· ${esc(u.title)}</span></span>
+        <span class="e">${esc(u.email)} · ${esc(AREA_LABEL[u.area] || u.area)} · ${u.canEdit ? icon('pencil', 'ic-sm') + 'Được sửa' : icon('lock', 'ic-sm') + 'Chỉ xem'}</span></span>
+        ${roleTag}
+      </button>`;
+    }).join('');
+  }
+
+  function renderDemoSwitch() {
+    const el = byId('demoSwitch');
+    if (!IS_DEMO || !STATE.user) return el.classList.add('hidden');
+    el.classList.remove('hidden');
+    el.innerHTML = `<span class="lbl">${icon('users', 'ic-sm')}Chuyển nhanh tài khoản</span>` + Mock.accounts().filter(u => u.status === 'ACTIVE').map(u =>
+      `<button type="button" class="chip ${u.email === STATE.user.email ? 'active' : ''}" data-acc="${esc(u.email)}">${esc(shortName(u.name))} <span class="sub">${esc(ROLE_LABEL[u.role])}${u.area === 'Q9' ? ' Q9' : ''}</span></button>`).join('');
+  }
+
+  function quickLogin(email, keepTab) {
+    if (STATE.user && STATE.user.email === email) return;
+    const prevTab = STATE.activeTab;
+    if (!keepTab) { byId('loginEmail').value = email; showLoginMsg('Đang đăng nhập…', false); }
+    const fail = m => keepTab ? showToast(m, 'err') : showLoginMsg(m, true);
+    api('requestOtp', email)
+      .then(res => {
+        if (!res || !res.ok) return fail((res && res.message) || 'Không đăng nhập được.');
+        return api('verifyOtp', email, '000000', STATE.gps.text).then(r => {
+          if (!r || !r.ok) return fail((r && r.message) || 'Không đăng nhập được.');
+          stopCamera();
+          document.querySelectorAll('.overlay.open').forEach(o => closeModal(o.id));
+          byId('loginMsg').classList.add('hidden');
+          STATE.token = r.token;
+          store.set(TOKEN_KEY, r.token);
+          enterApp(r.user, r.todayStr, keepTab ? prevTab : null);
+          if (keepTab) showToast(`Đã chuyển sang ${r.user.name} · ${ROLE_LABEL[r.user.role]}${r.user.canEdit ? '' : ' · chỉ xem'}`, 'ok');
+        });
+      })
+      .catch(err => fail('Lỗi: ' + err.message));
   }
 
   /* =========================================================================
@@ -1452,10 +1643,14 @@
     b.innerHTML = user.canEdit ? `${icon('pencil', 'ic-sm')}Được sửa` : `${icon('lock', 'ic-sm')}Chỉ xem`;
   }
 
-  function enterApp(user, todayStr) {
+  function enterApp(user, todayStr, tab) {
     STATE.user = user;
     STATE.todayStr = todayStr;
     STATE.targetDate = todayStr;
+    STATE.gridData = null;
+    STATE.activeFolderFilter = 'ALL';
+    if (user.area !== 'ALL') STATE.activeGridSheet = '';
+    renderDemoSwitch();
     byId('loginScreen').classList.add('hidden');
     byId('mainApp').classList.remove('hidden');
     updateUserHeader(user);
@@ -1467,8 +1662,9 @@
 
     byId('datePicker').value = todayStr;
     updateWeekday();
-    if (!STATE.gps.ok) startGpsTracking(false);
-    switchTab('cards');
+    if (!STATE.gps.ok && !STATE.gps.sample) startGpsTracking(false);
+    else updateGpsUI(STATE.gps.ok);
+    switchTab(tab || (window.innerWidth < 760 ? 'cards' : 'grid'));
     loadBookingData(false);
   }
 
@@ -1514,6 +1710,27 @@
     const v = byId('datePicker').value;
     if (!v) return;
     byId('weekdayLabel').textContent = v === STATE.todayStr ? 'Hôm nay' : WEEKDAYS[ymdToDate(v).getUTCDay()];
+    document.querySelectorAll('#daySeg [data-day]').forEach(b => b.classList.toggle('active', addDaysJs(STATE.todayStr, Number(b.dataset.day)) === v));
+  }
+
+  // Mốc ngày: hôm qua, hôm nay và các ngày sắp có lịch Out (lấy từ dải 15 ngày của từng căn)
+  function renderMilestones() {
+    const t = STATE.targetDate, today = STATE.todayStr;
+    const chips = new Map();
+    chips.set(addDaysJs(t, -1), shortDm(addDaysJs(t, -1)));
+    chips.set(today, `Hôm nay ${shortDm(today)}`);
+    const outs = {};
+    getFilteredRooms().forEach(r => (r.timeline || []).forEach(d => {
+      if (d.isOutDay && d.date && diffDaysJs(t, d.date) > 0) (outs[d.date] = outs[d.date] || []).push(r.roomCode);
+    }));
+    Object.keys(outs).sort().slice(0, 5).forEach(d => {
+      const codes = outs[d];
+      const label = codes.length > 1 ? `${codes.length} căn` : String(codes[0]).split(/[.\-\s]/)[0];
+      if (!chips.has(d)) chips.set(d, `${shortDm(d)} (Out ${label})`);
+    });
+    const sorted = [...chips.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+    byId('milestones').innerHTML = `<span class="lbl">Mốc ngày</span>` + sorted.map(([d, l]) =>
+      `<button type="button" class="chip ${d === today ? 'today' : ''} ${d === t ? 'active' : ''}" data-goto="${d}" title="${esc(outs[d] ? 'Out: ' + outs[d].join(', ') : '')}">${esc(l)}</button>`).join('');
   }
   function onDateChanged() {
     STATE.targetDate = byId('datePicker').value || STATE.todayStr;
@@ -1665,12 +1882,48 @@
     }
     byId('listTitle').innerHTML = `${esc(qRaw ? `Kết quả cho “${qRaw}”` : KPI_TITLES[STATE.kpiFilter])} <span>· ${list.length} căn · ${fmtDmy(STATE.targetDate)}</span>`;
 
+    renderMilestones();
+    const cards = STATE.view === 'cards';
+    document.querySelectorAll('#viewSeg [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === STATE.view));
+    byId('roomList').classList.toggle('cards', cards);
+
     const el = byId('roomGrid');
     if (!list.length) {
       el.innerHTML = `<div class="empty">${icon('search')}<b>Không có căn phù hợp</b>Thử đổi ngày, bộ lọc hoặc xem tất cả căn.</div>`;
       return;
     }
-    el.innerHTML = list.map(r => roomRowHtml(r, STATE.rooms.indexOf(r))).join('');
+    el.innerHTML = cards
+      ? `<div class="rc-grid">${list.map(r => roomCardHtml(r, STATE.rooms.indexOf(r))).join('')}</div>`
+      : list.map(r => roomRowHtml(r, STATE.rooms.indexOf(r))).join('');
+  }
+
+  function tl15Html(r) {
+    return (r.timeline || []).map(d =>
+      `<i class="c-${d.color}${d.isTarget ? ' t' : ''}${d.isOutDay ? ' o' : ''}" title="${esc(shortDm(d.date) + ' · ' + (d.text || STATUS[d.color].label))}"></i>`).join('');
+  }
+
+  function roomCardHtml(r, idx) {
+    const dot = r.isBooked ? r.todayColor : (r.isProjected ? 'BLUE' : 'EMPTY');
+    const area = r.area === 'Q9' ? 'Quận 9' : 'Central Park';
+    const outBox = (label) => `<div class="o"><span>${label}</span><b>${esc(r.outGuestName || 'Khách trước')}</b>${r.outNights ? ` · ${r.outNights} đêm` : ''}${r.outStartDate ? ` · từ ${esc(r.outStartDate.slice(0, 5))}` : ''}</div>`;
+    let body;
+    if (r.isTurnaround) {
+      body = `<div class="rc-io">${outBox('Out hôm nay · khách cũ')}
+        <div class="i"><span>In hôm nay · khách mới</span><b>${esc(r.guestName)}</b> · Out ${esc(r.checkOutDate.slice(0, 5))}${r.outDateEstimated ? '*' : ''} (${r.nights} đêm)</div></div>`;
+    } else {
+      body = r.isBooked
+        ? `<div class="rc-guest">${esc(r.guestName)}</div><div class="rc-meta">In <b>${esc(r.checkInDate.slice(0, 5))}</b> → Out <b>${esc(r.checkOutDate)}</b>${r.outDateEstimated ? ' (ước tính)' : ''} · ${r.nights} đêm</div>`
+        : `<div class="rc-guest" style="color:var(--fg-3);font-weight:500">${r.isProjected ? 'Dự kiến, chưa chốt book' : 'Phòng trống, sẵn sàng'}</div>`;
+      if (r.isOutToday) body += `<div class="rc-io">${outBox('Out hôm nay')}</div>`;
+    }
+    const note = r.isBooked ? cleanNote(r.notesText, r.guestName) : (r.notesText || '');
+    return `<div class="rc" data-room="${idx}" tabindex="0" role="button" aria-label="${esc(r.roomCode + ', ' + r.statusLabel)}">
+      <div class="rc-top"><div class="rc-code"><b>${esc(r.roomCode)}</b><div>${esc(r.sheet)} · ${area}</div></div>
+      <span class="st"><i class="sd sd-${dot}"></i>${esc(r.statusLabel)}</span></div>
+      ${body}
+      ${note ? `<div class="rc-meta">${esc(note)}</div>` : ''}
+      <div class="tl15">${tl15Html(r)}</div>
+    </div>`;
   }
 
   function roomRowHtml(r, idx) {
@@ -1682,8 +1935,7 @@
     const stay = r.isBooked
       ? `<div class="c-stay">${esc(r.checkInDate.slice(0, 5))}<span class="arrow">→</span>${esc(r.checkOutDate.slice(0, 5))}${r.outDateEstimated ? '*' : ''}<span class="n">${r.nights} đêm</span></div>`
       : `<div class="c-stay empty muted">—</div>`;
-    const tl = (r.timeline || []).map(d =>
-      `<i class="c-${d.color}${d.isTarget ? ' t' : ''}${d.isOutDay ? ' o' : ''}" title="${esc(shortDm(d.date) + ' · ' + (d.text || STATUS[d.color].label))}"></i>`).join('');
+    const tl = tl15Html(r);
     const note = cleanNote(r.notesText, r.guestName);
 
     return `<div class="rl-row" data-room="${idx}" tabindex="0" role="button" aria-label="${esc(r.roomCode + ', ' + r.statusLabel)}">
@@ -1803,9 +2055,12 @@
       byId('gsheetContainer').innerHTML = `<div class="empty">${icon('search')}<b>Không có mã căn phù hợp</b>trong sheet ${esc(g.sheetName)}</div>`;
       return;
     }
-    let h = '<table class="gs"><thead><tr><th class="gs-num">1</th><th class="gs-date gs-corner-red"></th>';
+    let h = '<table class="gs"><thead><tr class="letters"><th class="gs-num"></th><th class="gs-date">A</th>';
+    vis.forEach(ci => { h += `<th>${colLetter(g.columns[ci].colIndex)}</th>`; });
+    h += '</tr><tr class="codes"><th class="gs-num">1</th><th class="gs-date gs-corner-red"></th>';
     vis.forEach(ci => { h += `<th style="background:${safeColor(g.columns[ci].headerBg, '#00ffff')}">${esc(g.columns[ci].code)}</th>`; });
     h += '</tr></thead><tbody>';
+    if (g.rows.length) byId('gridRange').textContent = `${shortDm(g.rows[0].date)} → ${shortDm(g.rows[g.rows.length - 1].date)} · ${vis.length} cột`;
     g.rows.forEach((row, ri) => {
       h += `<tr class="${row.isTarget ? 'is-target' : ''}"><td class="gs-num">${row.sheetRow}</td><td class="gs-date" style="background:${safeColor(row.dateBg, '#6d9eeb')}">${esc(row.dateDisplay)}</td>`;
       vis.forEach(ci => {
@@ -2013,6 +2268,48 @@
     if (announce) showToast('Đã đóng dấu Timemark. Kiểm tra lại rồi bấm "Lưu lên Google Drive".', 'ok');
   }
 
+  // Ảnh mẫu (vẽ một căn phòng) để demo Timemark khi không có camera
+  function snapSamplePhoto() {
+    stopCamera();
+    if (!byId('tmRoomInput').value.trim() && STATE.rooms.length) byId('tmRoomInput').value = (STATE.modalRoom || STATE.rooms[0]).roomCode;
+    const c = drawSampleScene(1280, 960, Math.floor(Math.random() * 3));
+    captureSource(c, c.width, c.height);
+  }
+
+  function drawSampleScene(w, h, v) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    const wall = [['#ECE6DD', '#D9D0C3'], ['#E3E8EA', '#C8D1D5'], ['#EFE7DA', '#DCCFBC']][v % 3];
+    let g = x.createLinearGradient(0, 0, 0, h * .68); g.addColorStop(0, wall[0]); g.addColorStop(1, wall[1]);
+    x.fillStyle = g; x.fillRect(0, 0, w, h * .68);
+    g = x.createLinearGradient(0, h * .68, 0, h); g.addColorStop(0, '#A9825F'); g.addColorStop(1, '#6F5038');
+    x.fillStyle = g; x.fillRect(0, h * .68, w, h * .32);
+    x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2;
+    for (let i = -2; i < 12; i++) { x.beginPath(); x.moveTo(i * w / 9 - w * .12, h); x.lineTo(i * w / 9, h * .68); x.stroke(); }
+    // Cửa sổ nhìn ra thành phố
+    const wx = w * .58, wy = h * .1, ww = w * .32, wh = h * .44;
+    g = x.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, '#8EC9EC'); g.addColorStop(1, '#E6F3FA');
+    x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
+    x.fillStyle = 'rgba(70,92,115,.55)';
+    for (let i = 0; i < 8; i++) { const bh = wh * (.22 + ((i * 37 + v * 17) % 45) / 100); x.fillRect(wx + i * ww / 8 + 3, wy + wh - bh, ww / 10, bh); }
+    x.strokeStyle = '#FAF8F5'; x.lineWidth = Math.max(6, w * .008); x.strokeRect(wx, wy, ww, wh);
+    x.beginPath(); x.moveTo(wx + ww / 2, wy); x.lineTo(wx + ww / 2, wy + wh); x.stroke();
+    x.fillStyle = 'rgba(245,142,22,.38)'; x.fillRect(wx - w * .045, wy - h * .03, w * .05, wh + h * .1);
+    // Giường
+    const bx = w * .06, by = h * .46, bw = w * .46;
+    x.fillStyle = '#5E3F2A'; x.fillRect(bx, by - h * .14, bw, h * .2);
+    x.fillStyle = '#FFFFFF'; x.fillRect(bx - w * .01, by, bw + w * .02, h * .24);
+    x.fillStyle = ['#7D2A14', '#3F5A6B', '#8A6A3E'][v % 3]; x.fillRect(bx - w * .01, by + h * .12, bw + w * .02, h * .12);
+    x.fillStyle = '#F4F1EC'; x.fillRect(bx + bw * .08, by - h * .05, bw * .36, h * .08); x.fillRect(bx + bw * .56, by - h * .05, bw * .36, h * .08);
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(bx - w * .01, by + h * .24, bw + w * .02, h * .02);
+    // Đèn & tủ đầu giường
+    x.fillStyle = '#7A5A3E'; x.fillRect(bx + bw + w * .03, by + h * .04, w * .08, h * .14);
+    x.fillStyle = '#F7E7C6'; x.beginPath(); x.moveTo(bx + bw + w * .045, by - h * .04); x.lineTo(bx + bw + w * .095, by - h * .04); x.lineTo(bx + bw + w * .085, by - h * .1); x.lineTo(bx + bw + w * .055, by - h * .1); x.fill();
+    x.fillStyle = '#3B2A1E'; x.fillRect(bx + bw + w * .068, by - h * .04, w * .004, h * .08);
+    return c;
+  }
+
   function fitText(ctx, text, maxW) {
     if (ctx.measureText(text).width <= maxW) return text;
     let t = text;
@@ -2065,6 +2362,9 @@
         folders.forEach(f => tabs.push(`<button class="${STATE.activeFolderFilter === f.email ? 'active' : ''}" data-folder="${esc(f.email)}" title="${esc(f.folderName)}">${esc(f.folderName.replace(/\s*\(.*\)\s*$/, ''))}<span class="count">${f.count}</span></button>`));
         byId('folderChips').innerHTML = tabs.join('');
         byId('folderChips').classList.toggle('hidden', !tabs.length);
+        const cur = folders.find(f => f.email === STATE.activeFolderFilter);
+        const own = `${STATE.user.name} (${STATE.user.email})`;
+        byId('drivePath').innerHTML = `${icon('folder', 'ic-sm')}Google Drive / DREAM'S HOUSE_TIMEMARK_PHOTOS / <b>${esc(cur ? cur.folderName : (res.canViewAll && STATE.activeFolderFilter === 'ALL' ? 'Tất cả thư mục' : own))}</b>${res.canViewAll ? '' : '<span class="muted">· chỉ xem ảnh của bạn</span>'}`;
 
         const photos = res.photos || [];
         if (!photos.length) {
@@ -2327,6 +2627,7 @@
   function shortDm(ymd) { if (!ymd || !ymd.includes('-')) return ''; const [, m, d] = ymd.split('-'); return `${d}/${m}`; }
   function initials(name) { const w = String(name || '?').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] : '') + w[w.length - 1][0]).toUpperCase(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+  function colLetter(n) { n = Number(n) || 0; let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s || '?'; }
   function safeColor(c, fallback) { return /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : fallback; }
   function safeUrl(u) { return /^(https?:|data:image\/)/i.test(String(u || '')) ? u : '#'; }
 
@@ -2337,7 +2638,20 @@
   const Mock = IS_DEMO ? (() => {
     const HEX = { GREEN: '#00ff00', YELLOW: '#ffff00', ORANGE: '#ff9900', RED: '#ff0000', BLUE: '#00ffff', EMPTY: '#ffffff' };
     const SHEETS = ['1PN', '2PN', '3PN', '4 PN', 'Q9 1PN', 'Q9 2PN', 'Q9 3PN'];
-    const NAMES = ['Anh Nam', 'Chị Lan', 'Mr. John', 'Chị Hà', 'Anh Tuấn', 'Ms. Kim', 'Anh Minh', 'Chị Thảo', 'Mr. Lee', 'Chị Vy', 'Anh Khoa', 'Gđ Phúc', 'Ms. Anna', 'Anh Đức'];
+    // Mã căn mô phỏng theo file BAC BOOKING
+    const CODES = {
+      '1PN': ['L4.10.01', 'L4.18.02', 'L4.28.12', 'L5.31.05', 'L5.46.14', 'L4.24.03'],
+      '2PN': ['L4.44.01 (08) đến 2028', 'L4.49.OT06 ( 05 ) ( và L5.22.12 )', 'L5.10.06 ( 05 )', 'L5-12B.08 ( 07 ) Leasing', 'L5.24.01 (12b)', 'L5.44.08 ( 07 ) Lxr', 'L5.46.01', 'L6.04.04 ( 03 )', 'L6.05.06', 'L6.07.06 (05)'],
+      '3PN': ['L81.37.09 Lxr', 'L81.07.04 (16)', 'C2.16.07 (11)', 'L81.11.06'],
+      '4 PN': ['P5.12.08', 'L81.48.04'],
+      'Q9 1PN': ['BE1-10.10', 'BE1-03.11', 'BE1-22.07'],
+      'Q9 2PN': ['S1.02.15', 'BE2-33.04', 'S2.08.11'],
+      'Q9 3PN': ['S5.01.08', 'S3.15.02']
+    };
+    const NAMES = ['Phú 2d', 'Ng Thy 4d', 'Quang Sale T12', 'H.V.Thịnh T12', 'Chị Thảo', 'Anh Đức', 'Mr. Ken', 'Khách Sale Hà', 'Anh Phong T12',
+      'Ben ngô 3 tháng', 'Chị Hương', 'Mr. David', 'Tr. Mỹ Lan', 'Anh Tuấn', 'Ngọc Anh', 'Gia đình anh Hùng', 'Hiếu Navie T12', 'Anh Minh',
+      'Chị Mai', 'Gđ Phúc', 'Ms. Anna', 'Kl 1 tháng', 'Anh Khoa', 'Chị Vy'];
+    const NOTES = ['Cọc 2tr', 'Vsl 10h', '1.5', 'Cọc 36tr', 'Sale Hà', 'Đã gửi mã cửa'];
     const pad2 = n => String(n).padStart(2, '0');
     const fmt = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const today = fmt(new Date());
@@ -2347,30 +2661,32 @@
     const pick = a => a[Math.floor(rnd() * a.length)];
     const active = c => c === 'GREEN' || c === 'YELLOW' || c === 'ORANGE' || c === 'RED';
     const isGH = t => /^(gh|gia\s*h[aạ]n)/i.test(t || '');
+    const sheetsFor = area => SHEETS.filter(s => area === 'ALL' ? true : (area === 'Q9' ? s.startsWith('Q9') : !s.startsWith('Q9')));
 
     // Mỗi căn: lịch theo ngày (ymd → {color, text}) trong khoảng ±90 ngày
     const rooms = [];
-    SHEETS.forEach((sheet, si) => {
-      const n = 5 + Math.floor(rnd() * 4);
-      for (let k = 0; k < n; k++) {
-        const code = sheet.startsWith('Q9') ? `S${1 + si}.${pad2(3 + Math.floor(rnd() * 20))}${pad2(1 + k)}` : `L${4 + si}.${pad2(10 + Math.floor(rnd() * 40))}.${pad2(1 + k)}`;
+    SHEETS.forEach(sheet => {
+      const startCol = sheet === '2PN' ? 10 : 2; // 2PN bắt đầu ở cột J như file gốc
+      CODES[sheet].forEach((code, k) => {
         const days = {};
         let d = addDaysJs(today, -90);
         while (diffDaysJs(d, addDaysJs(today, 90)) > 0) {
-          if (rnd() < 0.3) { d = addDaysJs(d, 1 + Math.floor(rnd() * 3)); continue; }
-          const len = 1 + Math.floor(rnd() * 7);
-          const color = pick(['GREEN', 'GREEN', 'GREEN', 'YELLOW', 'ORANGE', 'RED']);
-          const name = pick(NAMES);
-          for (let i = 0; i < len; i++) {
-            const dd = addDaysJs(d, i);
-            days[dd] = { color, text: i === 0 ? name + (rnd() < 0.3 ? ' · cọc 2tr' : '') : (i === 4 && rnd() < 0.5 ? 'GH' : '') };
-          }
+          if (rnd() < 0.25) { d = addDaysJs(d, 1 + Math.floor(rnd() * 3)); continue; }
+          const len = rnd() < 0.15 ? 14 + Math.floor(rnd() * 40) : 1 + Math.floor(rnd() * 7);
+          const color = pick(['GREEN', 'GREEN', 'GREEN', 'YELLOW', 'YELLOW', 'ORANGE', 'RED']);
+          const name = pick(NAMES) + (rnd() < 0.25 ? ' · ' + pick(NOTES) : '');
+          for (let i = 0; i < len; i++) days[addDaysJs(d, i)] = { color, text: i === 0 ? name : (i === 4 && rnd() < 0.4 ? 'GH' : '') };
           d = addDaysJs(d, len);
-          if (rnd() < 0.12) { days[d] = { color: 'BLUE', text: 'Dự kiến ' + pick(NAMES) }; d = addDaysJs(d, 1); }
+          if (rnd() < 0.1) { days[d] = { color: 'BLUE', text: 'Dự kiến ' + pick(NAMES) }; d = addDaysJs(d, 1); }
         }
-        rooms.push({ code, sheet, area: sheet.startsWith('Q9') ? 'Q9' : 'CP', col: 2 + k, days });
-      }
+        rooms.push({ code, sheet, area: sheet.startsWith('Q9') ? 'Q9' : 'CP', col: startCol + k, days });
+      });
     });
+    // Ca "Out & In gấp" cố định để demo: khách cũ out, khách mới vào cùng ngày
+    const s5 = rooms.find(r => r.code === 'S5.01.08');
+    [-3, -2, -1].forEach((o, i) => s5.days[addDaysJs(today, o)] = { color: 'ORANGE', text: i === 0 ? 'Chị Mai' : '' });
+    s5.days[today] = { color: 'RED', text: 'Nhóm chị Linh' };
+    delete s5.days[addDaysJs(today, 1)];
 
     const cell = (room, d) => room.days[d] || { color: 'EMPTY', text: '' };
     const startsNew = (room, d) => { const c = cell(room, d); return !!c.text && !isGH(c.text); };
@@ -2400,9 +2716,9 @@
           const p = trace(room, addDaysJs(t, -1));
           Object.assign(r, { isOutToday: true, isTurnaround: true, outGuestName: p.name, outNotesText: p.notes, outStartDate: fmtDmy(p.s), outNights: p.nights });
         }
-        const L = { GREEN: [ 'PAID', r.isCheckInToday ? 'Check-in · Đã TT' : 'Đang ở · Đã TT' ], YELLOW: [ 'UNPAID', r.isCheckInToday ? 'Check-in · Chưa TT' : 'Gia hạn / Chưa TT' ],
-          ORANGE: [ 'CHECKIN_UNPAID', 'Check-in - Chưa TT' ], RED: [ 'NEW_BOOK', r.isCheckInToday ? 'Mới book · Check-in' : 'Mới book · Đang ở' ] }[today_.color];
-        r.statusCode = L[0]; r.statusLabel = L[1];
+        const L = { GREEN: ['PAID', r.isCheckInToday ? 'Check-in · Đã TT' : 'Đang ở · Đã TT'], YELLOW: ['UNPAID', r.isCheckInToday ? 'Check-in · Chưa TT' : 'Gia hạn / Chưa TT'],
+          ORANGE: ['CHECKIN_UNPAID', 'Check-in · Chưa TT'], RED: ['NEW_BOOK', r.isCheckInToday ? 'Mới book · Check-in' : 'Mới book · Đang ở'] }[today_.color];
+        r.statusCode = L[0]; r.statusLabel = r.isTurnaround ? 'Out & In gấp' : L[1];
       } else {
         if (today_.color === 'BLUE') Object.assign(r, { isProjected: true, statusCode: 'PROJECTED', statusLabel: 'Dự kiến (chưa book)', notesText: today_.text || 'Dự kiến (chưa chốt)' });
         else r.notesText = today_.text;
@@ -2419,36 +2735,83 @@
       return r;
     }
 
-    const me = { email: 'demo@dreamshouse.vn', name: 'Admin Demo', title: 'Giám đốc điều hành', role: 'ADMIN', area: 'ALL', canEdit: true, status: 'ACTIVE', note: 'Tài khoản xem thử' };
-    const users = [me,
-      { email: 'lan.sale@gmail.com', name: 'Nguyễn Thị Lan', title: 'Trưởng nhóm Sale', role: 'QUAN_LY', area: 'ALL', canEdit: true, status: 'ACTIVE', note: '' },
-      { email: 'tuan.cp@gmail.com', name: 'Trần Văn Tuấn', title: 'Nhân viên CSKH / Check-in', role: 'NHAN_VIEN', area: 'CP', canEdit: false, status: 'ACTIVE', note: 'Ca sáng' },
-      { email: 'ha.q9@gmail.com', name: 'Lê Thu Hà', title: 'Giám sát buồng phòng', role: 'NHAN_VIEN', area: 'Q9', canEdit: false, status: 'ACTIVE', note: '' },
-      { email: 'minh.old@gmail.com', name: 'Phạm Minh', title: 'Chuyên viên Sale', role: 'NHAN_VIEN', area: 'ALL', canEdit: false, status: 'LOCKED', note: 'Nghỉ việc' }];
+    // Tài khoản demo theo 3 cấp + khu vực + quyền sửa
+    const users = [
+      { email: 'admin@dreamshouse.vn', name: 'Nguyễn Quốc Kiệt', title: 'Giám đốc điều hành', role: 'ADMIN', area: 'ALL', canEdit: true, status: 'ACTIVE', note: 'Tài khoản quản trị gốc' },
+      { email: 'quanly@dreamshouse.vn', name: 'Trần Lam Tuyến', title: 'Quản lý vận hành', role: 'QUAN_LY', area: 'ALL', canEdit: true, status: 'ACTIVE', note: '' },
+      { email: 'nv.all@dreamshouse.vn', name: 'Lê Minh Khôi', title: 'Sale & CSKH', role: 'NHAN_VIEN', area: 'ALL', canEdit: false, status: 'ACTIVE', note: 'Chỉ xem lịch' },
+      { email: 'nv.q9@dreamshouse.vn', name: 'Phạm Thảo Vy', title: 'Điều phối Khu Q9', role: 'NHAN_VIEN', area: 'Q9', canEdit: true, status: 'ACTIVE', note: 'Phụ trách Grand Park' },
+      { email: 'khoa@dreamshouse.vn', name: 'Nguyễn Văn Cũ', title: 'Cựu nhân viên', role: 'NHAN_VIEN', area: 'ALL', canEdit: false, status: 'LOCKED', note: 'Đã nghỉ việc' }
+    ];
+    let me = users[0];
+    const find = email => users.find(u => u.email === String(email || '').trim().toLowerCase());
     const logs = [];
     const log = (u, action, detail) => logs.unshift({ time: stamp(), email: u.email, staff: `${u.name} (${u.title})`, role: u.role, action, detail, gps: STATE.gps.text });
-    ['LOGIN_OK', 'EDIT_BOOKING', 'UPLOAD_TIMEMARK', 'OTP_SENT', 'OTP_INVALID', 'COPY_ZALO'].forEach((a, i) => log(users[i % 4], a, ACTION_META[a][0] + ' (dữ liệu mẫu)'));
+    [['LOGIN_OK', 2, 'Đăng nhập thành công'], ['EDIT_BOOKING', 1, 'L5.24.01 (12b) (2PN) | Ng Thy 4d → YELLOW'], ['UPLOAD_TIMEMARK', 3, 'Chụp Check-in nhận phòng - BE1-10.10'],
+      ['OTP_SENT', 2, 'Gửi mã OTP'], ['OTP_LOCKED', 4, 'Tài khoản đã khóa, từ chối OTP'], ['COPY_ZALO', 1, 'Copy báo cáo ngày']]
+      .forEach(([a, i, d]) => log(users[i], a, d));
+
+    // Ảnh mẫu trong thư mục của từng nhân sự
     const photos = [];
+    let seeded = false;
+    function seedPhotos() {
+      if (seeded) return; seeded = true;
+      [[2, 'L5.10.06 ( 05 )', 'Kiểm tra hiện trạng', 'Phòng sạch, đủ 2 thẻ từ'], [2, 'L4.28.12', 'Check-out trả phòng', ''],
+        [3, 'BE1-10.10', 'Check-in nhận phòng', 'Bàn giao 1 thẻ'], [1, 'L5.46.01', 'Vệ sinh hoàn tất', '']].forEach(([ui, room, cat, note], k) => {
+        const u = users[ui];
+        const c = drawSampleScene(480, 360, k);
+        const x = c.getContext('2d');
+        x.fillStyle = 'rgba(12,10,9,.72)'; x.fillRect(0, 300, 480, 60);
+        x.fillStyle = '#FCD34D'; x.font = '700 14px Arial'; x.fillText(`DREAM'S HOUSE · ${cat}`, 14, 322);
+        x.fillStyle = '#fff'; x.font = '500 13px Arial'; x.fillText(`Căn: ${room} · ${u.name}`, 14, 344);
+        const url = c.toDataURL('image/jpeg', 0.8);
+        photos.push({ time: stamp(), email: u.email, name: u.name, title: u.title, roomCode: room, category: cat, gps: '10.794600, 106.721900', note, fileId: '', viewUrl: url, thumbUrl: url, folderName: `${u.name} (${u.email})` });
+      });
+    }
 
     return {
-      requestOtp: email => ({ ok: true, message: `Đã gửi mã OTP 6 số đến ${email} (bản xem thử: nhập 6 số bất kỳ).` }),
-      verifyOtp: (email) => { me.email = String(email).toLowerCase(); log(me, 'LOGIN_OK', 'Đăng nhập thành công'); return { ok: true, token: 'demo-token', user: { ...me }, todayStr: today }; },
-      validateSession: () => ({ ok: true, user: { ...me }, todayStr: today }),
-      logoutSession: () => ({ ok: true }),
+      accounts: () => users.map(u => ({ ...u })),
+      requestOtp: email => {
+        const u = find(email);
+        if (u && u.status !== 'ACTIVE') { log(u, 'OTP_LOCKED', 'Tài khoản đã khóa, từ chối OTP'); return { ok: false, message: 'Tài khoản này đã bị khóa. Vui lòng liên hệ Admin để mở lại.' }; }
+        return { ok: true, message: `Đã gửi mã OTP 6 số đến ${email} (bản xem thử: nhập 6 số bất kỳ).` };
+      },
+      verifyOtp: email => {
+        let u = find(email);
+        if (!u) { u = { email: String(email).trim().toLowerCase(), name: 'Khách xem thử', title: 'Tài khoản demo', role: 'ADMIN', area: 'ALL', canEdit: true, status: 'ACTIVE', note: 'Tạo khi đăng nhập thử' }; users.push(u); }
+        if (u.status !== 'ACTIVE') return { ok: false, message: 'Tài khoản này đã bị khóa.' };
+        me = u; log(me, 'LOGIN_OK', 'Đăng nhập thành công');
+        return { ok: true, token: 'demo:' + u.email, user: { ...me }, todayStr: today };
+      },
+      validateSession: token => {
+        const u = find(String(token || '').replace(/^demo:/, ''));
+        if (!u || u.status !== 'ACTIVE') return { ok: false };
+        me = u; return { ok: true, user: { ...me }, todayStr: today };
+      },
+      logoutSession: () => { log(me, 'LOGOUT', 'Đăng xuất'); return { ok: true }; },
       logClientAction: (tk, a, d) => { log(me, a, d); return { ok: true }; },
-      getBookingData: (tk, date) => ({ ok: true, targetDate: date, todayStr: today, sheets: SHEETS, rooms: rooms.map(r => analyze(r, date)), warnings: [], updatedAt: stamp().replace(/^(\S+) (\S+)$/, '$2 $1') }),
+      getBookingData: (tk, date) => {
+        const allowed = sheetsFor(me.area);
+        return { ok: true, targetDate: date, todayStr: today, sheets: allowed, rooms: rooms.filter(r => allowed.includes(r.sheet)).map(r => analyze(r, date)), warnings: [], updatedAt: stamp().replace(/^(\S+) (\S+)$/, '$2 $1') };
+      },
       getGridSheetData: (tk, sheet, date, n) => {
+        if (!sheetsFor(me.area).includes(sheet)) return { ok: false, message: `Bạn không có quyền xem sheet ${sheet}.` };
         const cols = rooms.filter(r => r.sheet === sheet);
         const days = Math.min(Math.max(Number(n) || 16, 7), 35);
         const rows = [];
         for (let i = 0; i < days; i++) {
           const d = addDaysJs(date, i - 1), sat = ymdToDate(d).getUTCDay() === 6;
-          rows.push({ sheetRow: 200 + i, date: d, dateDisplay: fmtDmy(d).replace(/\/(\d{2})(\d{2})$/, '/$2'), dateBg: sat ? '#ff0000' : '#6d9eeb', isTarget: d === date, isSat: sat,
-            cells: cols.map(r => { const c = cell(r, d); return { text: c.text, hex: HEX[c.color], color: c.color, colspan: 1, skip: false, mergedCodes: null }; }) });
+          const cells = cols.map(r => { const c = cell(r, d); return { text: c.text, hex: HEX[c.color], color: c.color, colspan: 1, skip: false, mergedCodes: null }; });
+          // Gộp ô như Sheet gốc khi 2 căn liền nhau cùng 1 khách trong ngày đầu
+          for (let k = 0; k < cells.length - 1; k++) {
+            if (!cells[k].skip && cells[k].text && cells[k + 1].color === cells[k].color && !cells[k + 1].text && cols[k + 1].days[d] && (k * 31 + diffDaysJs(today, d) + 400) % 23 === 0) { cells[k].colspan = 2; cells[k + 1].skip = true; }
+          }
+          rows.push({ sheetRow: 2631 + diffDaysJs(today, d), date: d, dateDisplay: fmtDmy(d).replace(/\/(\d{2})(\d{2})$/, '/$2'), dateBg: sat || d === today ? '#ff0000' : '#6d9eeb', isTarget: d === date, isSat: sat, cells });
         }
         return { ok: true, sheetName: sheet, columns: cols.map(r => ({ colIndex: r.col, code: r.code, searchKey: normKey(r.code), headerBg: '#00ffff' })), rows };
       },
       updateBookingCells: (tk, p) => {
+        if (!me.canEdit) { log(me, 'EDIT_DENIED', `${p.roomCode} - không có quyền sửa`); return { ok: false, message: 'Tài khoản của bạn chỉ có quyền xem, không được sửa BAC BOOKING.' }; }
         const room = rooms.find(r => r.sheet === p.sheetName && r.code === p.roomCode);
         if (!room) return { ok: false, message: 'Không tìm thấy mã căn.' };
         let n = diffDaysJs(p.checkInDate, p.checkOutDate); if (n < 0) return { ok: false, message: 'Ngày Check-out phải lớn hơn Ngày Check-in.' }; if (n === 0) n = 1;
@@ -2464,29 +2827,35 @@
         const folderName = `${me.name} (${me.email})`;
         photos.unshift({ time: stamp(), email: me.email, name: me.name, title: me.title, roomCode: p.roomCode, category: p.category, gps: p.gps, note: p.note, fileId: '', viewUrl: p.imageDataUrl, thumbUrl: p.imageDataUrl, folderName });
         log(me, 'UPLOAD_TIMEMARK', `Chụp ${p.category} - ${p.roomCode}`);
-        return { ok: true, message: `Đã lưu ảnh Timemark vào thư mục "${folderName}" (bản xem thử).` };
+        return { ok: true, message: `Đã lưu ảnh vào thư mục "${folderName}" (bản xem thử).` };
       },
       getTimemarkPhotos: (tk, f) => {
+        seedPhotos();
+        const canViewAll = me.role === 'ADMIN' || me.role === 'QUAN_LY';
+        const visible = canViewAll ? photos : photos.filter(p => p.email === me.email);
         const map = {};
-        photos.forEach(p => { map[p.email] = map[p.email] || { email: p.email, folderName: p.folderName, count: 0 }; map[p.email].count++; });
-        return { ok: true, canViewAll: true, folders: Object.values(map), photos: photos.filter(p => !f || f === 'ALL' || p.email === f) };
+        if (canViewAll) users.filter(u => u.status === 'ACTIVE').forEach(u => map[u.email] = { email: u.email, folderName: `${u.name} (${u.email})`, count: 0 });
+        visible.forEach(p => { map[p.email] = map[p.email] || { email: p.email, folderName: p.folderName, count: 0 }; map[p.email].count++; });
+        return { ok: true, canViewAll, folders: Object.values(map), photos: visible.filter(p => !f || f === 'ALL' || p.email === f) };
       },
-      adminGetUsers: () => ({ ok: true, users: users.map(u => ({ ...u })) }),
+      adminGetUsers: () => me.role !== 'ADMIN' ? { ok: false, message: 'Chỉ Admin mới có quyền thao tác mục này.' } : { ok: true, users: users.map(u => ({ ...u })) },
       adminSaveUser: (tk, p) => {
         const email = String(p.email).trim().toLowerCase();
         if (!email.includes('@') || !p.name) return { ok: false, message: 'Vui lòng nhập đầy đủ Gmail hợp lệ và Họ tên.' };
-        const u = users.find(x => x.email === email);
+        if (email === me.email && (p.role !== 'ADMIN' || p.status !== 'ACTIVE' || !p.canEdit)) return { ok: false, message: 'Không thể tự hạ quyền, khóa hoặc tắt quyền sửa của chính mình.' };
+        const u = find(email);
         const data = { email, name: p.name, title: p.title, role: p.role, area: p.area, canEdit: !!p.canEdit, status: p.status || 'ACTIVE', note: p.note };
         if (u) Object.assign(u, data); else users.push(data);
         log(me, u ? 'UPDATE_USER' : 'ADD_USER', `${p.name} - ${email}`);
         return { ok: true, users: users.map(x => ({ ...x })), updatedSelf: email === me.email ? { ...me } : null };
       },
       adminToggleUserField: (tk, email, field) => {
-        const u = users.find(x => x.email === email);
+        const u = find(email);
         if (!u) return { ok: false, message: 'Không tìm thấy tài khoản.' };
         if (u === me) return { ok: false, message: 'Không thể tự thay đổi khóa/quyền sửa tài khoản Admin đang đăng nhập.' };
         if (field === 'canEdit') { u.canEdit = !u.canEdit; log(me, 'TOGGLE_EDIT', `${email} -> ${u.canEdit ? 'ĐƯỢC SỬA' : 'CHỈ XEM'}`); }
         else { u.status = u.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE'; log(me, 'TOGGLE_LOCK', `${email} -> ${u.status}`); }
+        renderDemoAccounts(); renderDemoSwitch();
         return { ok: true, users: users.map(x => ({ ...x })) };
       },
       adminGetLogs: () => ({ ok: true, logs: logs.slice(0, 150) })
