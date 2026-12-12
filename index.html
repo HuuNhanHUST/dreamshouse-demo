@@ -9,32 +9,32 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
        TOKENS — trung tính ấm, đường kẻ mảnh, màu thương hiệu dùng tiết chế
        ========================================================================== */
     :root {
-      --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font: 'DM Sans', 'Segoe UI', sans-serif;
       --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
-      --brand: #7D2A14;
-      --brand-hover: #682210;
-      --brand-fg: #7D2A14;
-      --brand-tint: #F8EFEA;
-      --accent: #F58E16;
+      --brand: #28665B;
+      --brand-hover: #1D5148;
+      --brand-fg: #28665B;
+      --brand-tint: #EAF3F0;
+      --accent: #D97943;
 
-      --bg: #FAFAF9;
+      --bg: #F5F7F4;
       --panel: #FFFFFF;
-      --subtle: #F5F5F4;
-      --hover: #F2F1EF;
-      --line: #E9E7E4;
-      --line-2: #D9D6D2;
-      --fg: #0C0A09;
-      --fg-2: #3F3A36;
-      --fg-3: #78716C;
-      --fg-4: #A8A29E;
-      --ring: 0 0 0 3px rgba(125, 42, 20, .16);
+      --subtle: #F0F4F1;
+      --hover: #E8EFEB;
+      --line: #DFE7E2;
+      --line-2: #CCD8D1;
+      --fg: #172923;
+      --fg-2: #43544C;
+      --fg-3: #75837B;
+      --fg-4: #9BA79F;
+      --ring: 0 0 0 3px rgba(40, 102, 91, .18);
 
       --st-GREEN: #16A34A;
       --st-YELLOW: #CA8A04;
@@ -42,33 +42,36 @@
       --st-RED: #DC2626;
       --st-BLUE: #0891B2;
       --st-EMPTY: #A8A29E;
-      --st-VIOLET: #7C3AED;
-      --st-BRAND: #7D2A14;
+      --st-VIOLET: #8A654C;
+      --st-BRAND: #28665B;
 
       --r-sm: 6px;
       --r: 8px;
-      --r-lg: 12px;
+      --r-lg: 8px;
       --sidebar: 236px;
       --topbar: 56px;
       --shadow-pop: 0 1px 2px rgba(12,10,9,.06), 0 12px 32px -8px rgba(12,10,9,.18);
       --ease: cubic-bezier(.2, .8, .2, 1);
     }
     [data-theme="dark"] {
-      --brand-fg: #EFA07C;
-      --brand-tint: rgba(239, 160, 124, .10);
-      --bg: #0C0A09;
-      --panel: #141211;
-      --subtle: #1A1817;
-      --hover: #1F1C1A;
-      --line: #262321;
-      --line-2: #36312E;
-      --fg: #F5F5F4;
-      --fg-2: #D6D3D1;
-      --fg-3: #A8A29E;
-      --fg-4: #78716C;
-      --ring: 0 0 0 3px rgba(239, 160, 124, .22);
-      --st-BRAND: #EFA07C;
-      --st-EMPTY: #78716C;
+      --brand: #79B7A8;
+      --brand-hover: #94C8BA;
+      --brand-fg: #8EC7B8;
+      --brand-tint: rgba(121, 183, 168, .12);
+      --accent: #E99A68;
+      --bg: #111A17;
+      --panel: #18231F;
+      --subtle: #1E2B26;
+      --hover: #26352F;
+      --line: #2A3A33;
+      --line-2: #3A4B43;
+      --fg: #F0F5F1;
+      --fg-2: #CBD6CF;
+      --fg-3: #98A89E;
+      --fg-4: #718278;
+      --ring: 0 0 0 3px rgba(121, 183, 168, .22);
+      --st-BRAND: #79B7A8;
+      --st-EMPTY: #718278;
       --shadow-pop: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px -8px rgba(0,0,0,.6);
       color-scheme: dark;
     }
@@ -194,16 +197,16 @@
     #loginScreen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
     .login-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px 20px; }
     .wordmark { display: flex; flex-direction: column; line-height: 1.05; }
-    .wordmark b { font-size: 13.5px; font-weight: 700; letter-spacing: .6px; color: var(--fg); }
+    .wordmark b { font-size: 13.5px; font-weight: 700; letter-spacing: 0; color: var(--fg); }
     .wordmark i { font-style: normal; font-family: 'Dancing Script', cursive; font-size: 14px; color: var(--accent); }
     .login-form { width: 100%; max-width: 420px; margin: auto 0; }
     .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
     .login-brand svg { width: 96px; height: auto; margin-bottom: 12px; }
-    .login-brand .bn { font-size: 21px; font-weight: 700; letter-spacing: 1.6px; color: var(--fg); line-height: 1.1; }
+    .login-brand .bn { font-size: 21px; font-weight: 700; letter-spacing: 0; color: var(--fg); line-height: 1.1; }
     .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--accent); line-height: 1.2; margin-top: 2px; }
     .login-brand .bt { font-size: 12.5px; color: var(--fg-3); margin-top: 8px; }
     .login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 22px; box-shadow: 0 1px 2px rgba(12,10,9,.04), 0 12px 32px -16px rgba(12,10,9,.12); }
-    .login-card h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; text-align: center; }
+    .login-card h1 { font-size: 22px; font-weight: 600; letter-spacing: 0; margin: 0 0 4px; text-align: center; }
     .login-card .lead { color: var(--fg-3); margin: 0 0 22px; font-size: 13.5px; text-align: center; }
     .gps-line { display: flex; align-items: flex-start; justify-content: center; gap: 8px; font-size: 12.5px; color: var(--fg-3); margin-top: 16px; line-height: 1.45; text-align: left; }
     .gps-line .sd { margin-top: 5px; background: var(--st-YELLOW); }
@@ -267,7 +270,7 @@
     .gps.warn { color: var(--st-RED); border-color: color-mix(in srgb, var(--st-RED) 35%, transparent); }
     .gps.warn .sd { background: var(--st-RED); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-RED) 18%, transparent); }
     .gps .gps-txt { font-family: var(--mono); font-size: 11.5px; }
-    .demo-tag { font-size: 11px; font-weight: 600; letter-spacing: .4px; color: var(--st-VIOLET); border: 1px solid color-mix(in srgb, var(--st-VIOLET) 35%, transparent); border-radius: 4px; padding: 1px 6px; }
+    .demo-tag { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--st-VIOLET); border: 1px solid color-mix(in srgb, var(--st-VIOLET) 35%, transparent); border-radius: 4px; padding: 1px 6px; }
 
     .content { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); }
@@ -344,7 +347,7 @@
     .stat:last-child { border-right: none; }
     button.stat:hover { background: var(--subtle); }
     .stat-l { font-size: 12.5px; color: var(--fg-3); font-weight: 500; display: flex; align-items: center; gap: 6px; }
-    .stat-v { font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .stat-v { font-size: 26px; font-weight: 600; letter-spacing: 0; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .stat-s { font-size: 12px; color: var(--fg-4); }
     .stat.active::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; background: var(--brand-fg); border-radius: 2px 2px 0 0; }
     .stat.active .stat-l { color: var(--fg); }
@@ -374,7 +377,7 @@
     .rl-row:last-child { border-bottom: none; border-radius: 0 0 var(--r-lg) var(--r-lg); }
     .rl-row:hover { background: var(--subtle); }
     .rl-row:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand-fg) 45%, transparent); }
-    .c-code b { font-weight: 600; font-size: 13.5px; display: block; letter-spacing: -.005em; }
+    .c-code b { font-weight: 600; font-size: 13.5px; display: block; letter-spacing: 0; }
     .c-code span { font-size: 12px; color: var(--fg-3); }
     .c-guest { min-width: 0; }
     .c-guest .gn { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -525,7 +528,7 @@
     .modal { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); transform: translateY(6px) scale(.99); transition: transform .18s var(--ease); }
     .overlay.open .modal { transform: none; }
     .modal-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); flex: none; }
-    .modal-hd h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+    .modal-hd h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0; }
     .modal-hd p { margin: 2px 0 0; font-size: 12.5px; color: var(--fg-3); }
     .modal-bd { padding: 16px 18px; overflow: auto; flex: 1; }
     .modal-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--subtle); border-radius: 0 0 var(--r-lg) var(--r-lg); flex: none; }
@@ -650,7 +653,7 @@
     .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .rc-top .st { font-size: 12px; white-space: normal; text-align: right; }
     .rc-code { min-width: 0; }
-    .rc-code b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; display: block; }
+    .rc-code b { font-size: 15px; font-weight: 600; letter-spacing: 0; display: block; }
     .rc-code div { font-size: 12px; color: var(--fg-3); margin-top: 1px; }
     .rc-guest { font-weight: 600; font-size: 14px; }
     .rc-meta { font-size: 12.5px; color: var(--fg-3); }
@@ -681,6 +684,104 @@
       .toolbar .datebox { flex: 1 1 100%; }
       #daySeg { width: 100%; }
       #daySeg button { flex: 1; height: 34px; }
+    }
+
+    body { font-family: var(--font); letter-spacing: 0; }
+    .sidebar { background: #173C35; border-color: #2A5149; }
+    .sidebar .wordmark b, .sidebar .nav-item, .sidebar .sb-actions .btn { color: #F2F6F3; }
+    .sidebar .wordmark i { color: #E99A68; }
+    .sidebar .nav-label, .sidebar .nav-item .ic, .sidebar .me .s { color: #A8C0B6; }
+    .sidebar .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .sidebar .nav-item.active { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.12); color: #fff; box-shadow: none; }
+    .sidebar .nav-item.active .ic { color: #F0A77D; }
+    .sidebar .sb-foot { border-color: #31574F; }
+    .sidebar .avatar.brand { background: #E99A68; border-color: #E99A68; color: #173C35; }
+    .brandmark path:not([fill="#F58E16"]) { fill: #28665B; }
+    .brandmark path[fill="#F58E16"] { fill: #D97943; }
+    .sidebar .brandmark path:not([fill="#F58E16"]) { fill: #F2F6F3; }
+    .sidebar .brandmark path[fill="#F58E16"] { fill: #E99A68; }
+    [data-theme="dark"] .sidebar { background: #102A25; border-color: #263D36; }
+    [data-theme="dark"] .sidebar .sb-foot { border-color: #263D36; }
+    .demo-tag { color: var(--brand-fg); border-color: color-mix(in srgb, var(--brand-fg) 35%, transparent); }
+    .content { max-width: 1600px; padding-top: 24px; }
+    .topbar-inner { max-width: 1600px; }
+    .crumb h1 { font-size: 16px; }
+    .panel { border-radius: 8px; box-shadow: 0 1px 2px rgba(23,41,35,.035); }
+    .panel-hd { padding: 13px 16px; }
+    .panel-hd h2, .list-bar .ttl { font-size: 14px; }
+    .section-gap { height: 14px; }
+    .stat-v { letter-spacing: 0; }
+    .rl-head, table.dt th { background: #F0F4F1; }
+    [data-theme="dark"] .rl-head, [data-theme="dark"] table.dt th { background: var(--subtle); }
+    .rl-row { min-height: 60px; }
+    .rl-row:hover, table.dt tbody tr:hover td { background: color-mix(in srgb, var(--brand-tint) 55%, var(--panel)); }
+    .rc, .acc, .photo-img { border-radius: 8px; }
+    .rc:hover { border-color: color-mix(in srgb, var(--brand-fg) 45%, var(--line-2)); box-shadow: 0 3px 12px -8px rgba(23,41,35,.3); }
+    .acc .avatar, .person .avatar { border-radius: 8px; }
+    .acc .av-ADMIN { background: var(--brand); border-color: var(--brand); }
+    .gps, .demo-tag { border-radius: 5px; }
+    .gps .gps-txt { font-family: var(--font); font-variant-numeric: tabular-nums; }
+    .demo-bar { border-style: solid; background: var(--panel); }
+    .btn { font-weight: 600; }
+    .btn-primary { box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 25%, transparent); }
+    .icon-btn { width: 36px; height: 36px; }
+    .icon-btn .ic, .btn .ic { stroke-width: 1.8; }
+    table.dt td { padding-top: 12px; padding-bottom: 12px; }
+    .row-actions { gap: 6px; }
+    .row-actions .btn { min-height: 30px; }
+    .person .avatar { background: var(--brand-tint); color: var(--brand-fg); border-color: transparent; }
+    .login-main {
+      justify-content: center;
+      padding: 48px 24px 24px;
+      background: linear-gradient(135deg, #EEF4F0 0%, #F8FAF8 58%, #E8F0EC 100%);
+    }
+    .login-form {
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+      grid-template-areas: "brand form" "demo form";
+      align-items: center;
+      column-gap: clamp(36px, 7vw, 100px);
+      row-gap: 22px;
+    }
+    .login-brand { grid-area: brand; align-items: flex-start; text-align: left; margin: 0; }
+    .login-brand svg { width: 76px; margin: 0 0 18px; }
+    .login-brand .bn { font-size: 27px; letter-spacing: 0; }
+    .login-brand .bs { font-family: 'DM Serif Display', Georgia, serif; font-size: 25px; color: var(--brand); font-style: italic; }
+    .login-brand .bt { max-width: 360px; margin-top: 14px; font-size: 14px; line-height: 1.6; }
+    .login-card { grid-area: form; border-radius: 8px; padding: 30px; border-color: #DCE6E0; box-shadow: 0 14px 36px -24px rgba(23,60,53,.28); }
+    .login-card h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; letter-spacing: 0; text-align: left; }
+    .login-card .lead { text-align: left; margin-bottom: 24px; }
+    .login-card .gps-line { justify-content: flex-start; }
+    .demo-acc { grid-area: demo; margin: 0; }
+    .demo-acc h4 { color: var(--fg-2); }
+    .demo-acc h4::before { display: none; }
+    .demo-acc .acc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .demo-acc .acc { padding: 9px; gap: 8px; }
+    .demo-acc .acc .side { display: none; }
+    .login-foot { max-width: 1040px; margin-top: 28px; color: var(--fg-3); }
+    .tag-brand { color: var(--brand-fg); }
+    @media (max-width: 760px) {
+      .login-main { padding: 30px 16px 18px; }
+      .login-form { max-width: 480px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "form" "demo"; gap: 18px; }
+      .login-brand { align-items: center; text-align: center; }
+      .login-brand svg { width: 58px; margin-bottom: 10px; }
+      .login-brand .bn { font-size: 22px; }
+      .login-brand .bs { font-size: 20px; }
+      .login-brand .bt { margin-top: 8px; font-size: 12.5px; }
+      .login-card { padding: 24px 20px 20px; }
+      .login-card h1, .login-card .lead { text-align: center; }
+      .demo-acc .acc-list { grid-template-columns: minmax(0, 1fr); }
+      .demo-acc .acc .side { display: flex; }
+      .login-foot { margin-top: 18px; }
+      .content { padding: 12px 12px 24px; }
+      .panel-hd { padding: 11px 12px; }
+      .tools { gap: 6px; }
+      .row-actions { justify-content: flex-start; }
+      table.dt td[data-label=""] { justify-content: flex-start; }
+      .stats#adminStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+      .stats#adminStats .stat { min-width: 0; flex: initial; border-bottom: 1px solid var(--line); }
+      .stats#adminStats .stat:nth-child(n+3) { border-bottom: 0; }
     }
   </style>
 </head>
@@ -720,6 +821,7 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
     <symbol id="i-door" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.51-1.94l4-1A2 2 0 0 1 13 4.56z"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></symbol>
   </defs>
 </svg>
 
@@ -1226,6 +1328,7 @@
     OTP_SENT: ['Gửi OTP', 'BLUE'], OTP_INVALID: ['OTP sai', 'ORANGE'], OTP_DENIED: ['Từ chối OTP', 'RED'], OTP_LOCKED: ['TK bị khóa', 'RED'],
     EDIT_BOOKING: ['Sửa booking', 'YELLOW'], EDIT_DENIED: ['Chặn sửa', 'RED'], UPLOAD_TIMEMARK: ['Ảnh Timemark', 'VIOLET'],
     ADD_USER: ['Thêm nhân sự', 'BRAND'], UPDATE_USER: ['Cập nhật nhân sự', 'BRAND'], TOGGLE_EDIT: ['Đổi quyền sửa', 'BRAND'], TOGGLE_LOCK: ['Khóa / mở TK', 'BRAND'],
+    DELETE_USER: ['Xóa nhân sự', 'RED'],
     COPY_ZALO: ['Copy báo cáo', 'EMPTY']
   };
   const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -1349,6 +1452,7 @@
       const u = STATE.users.find(x => x.email === b.dataset.email); if (!u) return;
       if (b.dataset.act === 'edit') openUserModal(u);
       if (b.dataset.act === 'lock') confirmToggleLock(u);
+      if (b.dataset.act === 'delete') confirmDeleteUser(u);
     });
     byId('adminUsersBody').addEventListener('change', e => {
       const sw = e.target.closest('[data-toggle-edit]'); if (sw) toggleUserField(sw.dataset.toggleEdit, 'canEdit', sw);
@@ -2431,7 +2535,7 @@
         <td data-label="Trạng thái"><span class="st"><i class="sd sd-${on ? 'GREEN' : 'RED'}"></i>${on ? 'Hoạt động' : 'Đã khóa'}</span></td>
         <td data-label=""><div class="row-actions">
           <button class="btn btn-sm" data-act="edit" data-email="${esc(u.email)}">Sửa</button>
-          ${isMe ? '' : `<button class="btn btn-sm ${on ? 'btn-danger' : ''}" data-act="lock" data-email="${esc(u.email)}">${on ? 'Khóa' : 'Mở khóa'}</button>`}
+          ${isMe ? '' : `<button class="btn btn-sm ${on ? 'btn-danger' : ''}" data-act="lock" data-email="${esc(u.email)}">${on ? 'Khóa' : 'Mở khóa'}</button><button class="btn btn-sm btn-danger" data-act="delete" data-email="${esc(u.email)}" aria-label="Xóa ${esc(u.name)}" title="Xóa nhân sự">${icon('trash', 'ic-sm')}Xóa</button>`}
         </div></td>
       </tr>`;
     }).join('');
@@ -2486,6 +2590,27 @@
       okText: locking ? 'Khóa tài khoản' : 'Mở khóa',
       danger: locking
     }).then(ok => { if (ok) toggleUserField(u.email, 'status'); });
+  }
+
+  function confirmDeleteUser(u) {
+    if (u.email === STATE.user.email) return showToast('Không thể xóa tài khoản đang đăng nhập.', 'err');
+    confirmDialog({
+      title: `Xóa tài khoản ${u.name}?`,
+      text: `${u.email} sẽ bị xóa khỏi danh sách nhân sự. Thao tác này không thể hoàn tác.`,
+      okText: 'Xóa tài khoản',
+      danger: true
+    }).then(ok => {
+      if (!ok) return;
+      api('adminDeleteUser', STATE.token, u.email, STATE.gps.text)
+        .then(res => {
+          if (isAuthError(res)) return;
+          if (!res || !res.ok) return showToast((res && res.message) || 'Xóa tài khoản thất bại.', 'err');
+          STATE.users = res.users || [];
+          renderAdminUsers();
+          showToast('Đã xóa tài khoản nhân sự.', 'ok');
+        })
+        .catch(err => showToast('Không thể xóa: ' + err.message, 'err'));
+    });
   }
 
   function toggleUserField(email, field, switchEl) {
@@ -2860,6 +2985,19 @@
         if (u === me) return { ok: false, message: 'Không thể tự thay đổi khóa/quyền sửa tài khoản Admin đang đăng nhập.' };
         if (field === 'canEdit') { u.canEdit = !u.canEdit; log(me, 'TOGGLE_EDIT', `${email} -> ${u.canEdit ? 'ĐƯỢC SỬA' : 'CHỈ XEM'}`); }
         else { u.status = u.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE'; log(me, 'TOGGLE_LOCK', `${email} -> ${u.status}`); }
+        renderDemoAccounts(); renderDemoSwitch();
+        return { ok: true, users: users.map(x => ({ ...x })) };
+      },
+      adminDeleteUser: (tk, email) => {
+        if (me.role !== 'ADMIN') return { ok: false, message: 'Chỉ Admin mới có quyền xóa nhân sự.' };
+        const u = find(email);
+        if (!u) return { ok: false, message: 'Không tìm thấy tài khoản.' };
+        if (u === me) return { ok: false, message: 'Không thể xóa tài khoản Admin đang đăng nhập.' };
+        if (u.role === 'ADMIN' && u.status === 'ACTIVE' && users.filter(x => x.role === 'ADMIN' && x.status === 'ACTIVE').length <= 1) {
+          return { ok: false, message: 'Không thể xóa Admin hoạt động cuối cùng.' };
+        }
+        users.splice(users.indexOf(u), 1);
+        log(me, 'DELETE_USER', `${u.name} - ${u.email}`);
         renderDemoAccounts(); renderDemoSwitch();
         return { ok: true, users: users.map(x => ({ ...x })) };
       },
