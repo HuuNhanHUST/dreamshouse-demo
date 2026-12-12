@@ -191,24 +191,29 @@
     /* ==========================================================================
        LOGIN
        ========================================================================== */
-    #loginScreen { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .login-main { display: flex; flex-direction: column; padding: 28px 40px; background: var(--panel); }
-    .login-top { display: flex; align-items: center; gap: 10px; }
+    #loginScreen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+    .login-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px 20px; }
     .wordmark { display: flex; flex-direction: column; line-height: 1.05; }
     .wordmark b { font-size: 13.5px; font-weight: 700; letter-spacing: .6px; color: var(--fg); }
     .wordmark i { font-style: normal; font-family: 'Dancing Script', cursive; font-size: 14px; color: var(--accent); }
-    .login-form { width: 100%; max-width: 360px; margin: auto; padding: 40px 0; }
-    .login-form h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
-    .login-form .lead { color: var(--fg-3); margin: 0 0 28px; font-size: 14px; }
-    .gps-line { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--fg-3); margin-top: 18px; line-height: 1.45; }
+    .login-form { width: 100%; max-width: 420px; margin: auto 0; }
+    .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
+    .login-brand svg { width: 96px; height: auto; margin-bottom: 12px; }
+    .login-brand .bn { font-size: 21px; font-weight: 700; letter-spacing: 1.6px; color: var(--fg); line-height: 1.1; }
+    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--accent); line-height: 1.2; margin-top: 2px; }
+    .login-brand .bt { font-size: 12.5px; color: var(--fg-3); margin-top: 8px; }
+    .login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 22px; box-shadow: 0 1px 2px rgba(12,10,9,.04), 0 12px 32px -16px rgba(12,10,9,.12); }
+    .login-card h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; text-align: center; }
+    .login-card .lead { color: var(--fg-3); margin: 0 0 22px; font-size: 13.5px; text-align: center; }
+    .gps-line { display: flex; align-items: flex-start; justify-content: center; gap: 8px; font-size: 12.5px; color: var(--fg-3); margin-top: 16px; line-height: 1.45; text-align: left; }
     .gps-line .sd { margin-top: 5px; background: var(--st-YELLOW); }
     .gps-line.ok .sd { background: var(--st-GREEN); }
     .gps-line.bad .sd { background: var(--st-RED); }
     .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-    .otp-box { width: 100%; height: 46px; text-align: center; font-size: 19px; font-weight: 600; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--panel); outline: none; transition: border-color .12s, box-shadow .12s; }
+    .otp-box { width: 100%; height: 48px; text-align: center; font-size: 19px; font-weight: 600; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); outline: none; transition: border-color .12s, box-shadow .12s; }
     .otp-box:focus { border-color: var(--brand-fg); box-shadow: var(--ring); }
     .otp-box:nth-child(3) { margin-right: 8px; }
-    .otp-sent { font-size: 13.5px; color: var(--fg-3); margin: -18px 0 22px; }
+    .otp-sent { font-size: 13.5px; color: var(--fg-3); margin: -14px 0 20px; text-align: center; }
     .otp-sent b { color: var(--fg); font-weight: 500; }
     .login-links { display: flex; justify-content: space-between; margin-top: 10px; }
     .link-btn { background: none; border: none; padding: 4px 0; font-size: 13px; font-weight: 500; color: var(--fg-2); display: inline-flex; align-items: center; gap: 4px; }
@@ -218,20 +223,14 @@
     .msg .ic { margin-top: 2px; }
     .msg.err { border-color: color-mix(in srgb, var(--st-RED) 30%, transparent); background: color-mix(in srgb, var(--st-RED) 6%, var(--panel)); color: var(--st-RED); }
     .msg.ok .ic { color: var(--st-GREEN); }
-    .demo-note { margin-top: 24px; font-size: 12.5px; color: var(--fg-3); padding-top: 16px; border-top: 1px dashed var(--line-2); }
-    .login-foot { font-size: 12px; color: var(--fg-4); display: flex; justify-content: space-between; gap: 10px; }
-
-    .login-art { position: relative; overflow: hidden; background: #6E2411; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; }
-    .login-art svg.big { position: absolute; right: -8%; top: 8%; width: 92%; height: auto; opacity: 1; }
-    .login-art .quote { position: relative; max-width: 420px; }
-    .login-art .quote p { font-size: 22px; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; margin: 0 0 14px; }
-    .login-art .quote span { font-size: 13px; color: rgba(255,255,255,.65); }
-    .login-art .going { font-family: 'Dancing Script', cursive; font-size: 30px; color: #F9B266; display: block; margin-bottom: 6px; }
-    @media (max-width: 900px) {
-      #loginScreen { grid-template-columns: 1fr; }
-      .login-art { display: none; }
-      .login-main { padding: 20px; }
-      .login-form { padding: 32px 0; }
+    .login-foot { width: 100%; max-width: 420px; margin-top: 28px; font-size: 12px; color: var(--fg-4); display: flex; justify-content: space-between; gap: 10px; }
+    #loginEmail { height: 44px; font-size: 15px; }
+    @media (max-width: 480px) {
+      .login-main { padding: 28px 16px 16px; }
+      .login-card { padding: 22px 18px 18px; border-radius: 14px; }
+      .login-brand { margin-bottom: 20px; }
+      .login-brand svg { width: 84px; }
+      #loginEmail { font-size: 16px; }
     }
 
     /* ==========================================================================
@@ -619,15 +618,27 @@
     .gps-banner .grow { flex: 1; min-width: 220px; }
     .gps-banner b { color: var(--fg); font-weight: 600; }
 
-    .demo-acc { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .demo-acc h4 { margin: 0 0 10px; font-size: 12.5px; font-weight: 500; color: var(--fg-3); }
-    .acc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); text-align: left; transition: background .12s, border-color .12s; }
-    .acc:hover { background: var(--subtle); border-color: var(--line-2); }
-    .acc .meta { flex: 1; min-width: 0; }
-    .acc .n { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .acc .n span { font-weight: 400; color: var(--fg-3); }
-    .acc .e { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
-    .acc.locked { opacity: .65; }
+    .demo-acc { margin-top: 18px; }
+    .demo-acc h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; font-weight: 500; color: var(--fg-3); }
+    .demo-acc h4::before, .demo-acc h4::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+    .acc-list { display: grid; gap: 6px; }
+    .acc { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: left; transition: background .12s, border-color .12s, transform .12s; }
+    .acc:hover { border-color: var(--line-2); background: var(--subtle); }
+    .acc:active { transform: scale(.99); }
+    .acc .avatar { width: 36px; height: 36px; font-size: 12.5px; }
+    .acc .av-ADMIN { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .acc .av-QUAN_LY { background: #E8F3EC; border-color: #CDE6D5; color: #166534; }
+    [data-theme="dark"] .acc .av-QUAN_LY { background: rgba(22,163,74,.14); border-color: rgba(22,163,74,.3); color: #86EFAC; }
+    .acc .meta { min-width: 0; }
+    .acc .n { font-size: 14px; font-weight: 600; color: var(--fg); line-height: 1.3; }
+    .acc .e { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-3); line-height: 1.4; margin-top: 1px; }
+    .acc .e .ic { width: 13px; height: 13px; }
+    .acc .side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .acc .perm { font-size: 11.5px; color: var(--fg-3); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .acc .perm.on { color: var(--st-GREEN); }
+    .acc .perm .ic { width: 12px; height: 12px; }
+    .acc.locked { opacity: .6; }
+    .acc.locked .n { text-decoration: line-through; text-decoration-color: var(--fg-4); }
     .tag-red { color: var(--st-RED); border-color: color-mix(in srgb, var(--st-RED) 30%, transparent); background: color-mix(in srgb, var(--st-RED) 6%, transparent); }
 
     /* Thẻ phòng */
@@ -717,12 +728,15 @@
      ========================================================================== -->
 <div id="loginScreen">
   <section class="login-main">
-    <div class="login-top" id="loginLogoWrap">
-      <svg class="brandmark" width="34" height="24" viewBox="0 0 400 260" aria-hidden="true"><path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/><path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/><path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/></svg>
-      <div class="wordmark"><b>DREAM'S HOUSE</b><i>Going Home</i></div>
-    </div>
-
     <div class="login-form">
+      <div class="login-brand" id="loginLogoWrap">
+        <svg class="brandmark" viewBox="0 0 400 260" aria-hidden="true"><path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/><path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/><path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/></svg>
+        <div class="bn">DREAM'S HOUSE</div>
+        <div class="bs">Going Home</div>
+        <div class="bt">Tra cứu BAC BOOKING · Lưới Sheet 2 chiều · GPS &amp; Timemark</div>
+      </div>
+
+      <div class="login-card">
       <h1 id="loginTitle">Đăng nhập</h1>
       <p class="lead" id="loginLead">Nhập Gmail đã được cấp quyền, chúng tôi sẽ gửi mã xác thực 6 số.</p>
       <span id="step2Bar" class="hidden"></span>
@@ -730,7 +744,7 @@
       <form id="stepEmail" onsubmit="event.preventDefault(); handleRequestOtp();">
         <div class="field">
           <label class="label" for="loginEmail">Gmail</label>
-          <input id="loginEmail" class="input" style="height:40px" type="email" placeholder="ten.nhanvien@gmail.com" autocomplete="email" required>
+          <input id="loginEmail" class="input" type="email" placeholder="ten.nhanvien@gmail.com" autocomplete="email" required>
         </div>
         <button id="btnSendOtp" type="submit" class="btn btn-primary btn-lg btn-block">Tiếp tục</button>
       </form>
@@ -757,28 +771,18 @@
 
       <div id="loginMsg" class="msg hidden" role="status"></div>
       <div class="gps-line" id="loginGpsNotice"><i class="sd"></i><span><span id="loginGpsText">Đang bật định vị GPS để ghi nhận vị trí làm việc…</span> <button type="button" class="link-btn hidden" id="loginGpsSample" onclick="useSampleGps()" style="padding:0;font-size:12.5px;text-decoration:underline;text-underline-offset:3px">Chọn vị trí mẫu</button></span></div>
+      </div>
+
       <div id="demoNote" class="demo-acc hidden">
-        <h4>Đăng nhập nhanh bằng tài khoản demo</h4>
-        <div id="demoAccounts"></div>
-        <p class="hint" style="margin:8px 0 0">Bản xem thử dùng dữ liệu mẫu, không gửi email thật. Cũng có thể nhập Gmail bất kỳ và 6 số bất kỳ.</p>
+        <h4>Hoặc chọn nhanh tài khoản demo</h4>
+        <div id="demoAccounts" class="acc-list"></div>
+        <p class="hint" style="margin:10px 0 0;text-align:center">Bản xem thử dùng dữ liệu mẫu, không gửi email thật. Cũng có thể nhập Gmail bất kỳ và 6 số bất kỳ.</p>
       </div>
     </div>
 
     <div class="login-foot"><span>© DREAM'S HOUSE</span><span>Booking · Timemark</span></div>
   </section>
 
-  <aside class="login-art" aria-hidden="true">
-    <svg class="big" viewBox="0 0 400 260" fill="none">
-      <path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/>
-      <path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#88301A"/>
-      <path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/>
-    </svg>
-    <div class="quote">
-      <span class="going">Going Home</span>
-      <p>Lịch phòng, đồng bộ BAC BOOKING và ảnh Timemark — gọn trong một nơi.</p>
-      <span>Hệ thống nội bộ dành cho đội ngũ vận hành DREAM'S HOUSE</span>
-    </div>
-  </aside>
 </div>
 
 <!-- ==========================================================================
@@ -1471,11 +1475,12 @@
       const locked = u.status !== 'ACTIVE';
       const roleTag = locked ? '<span class="tag tag-red">Đã khóa</span>'
         : `<span class="tag ${u.role === 'ADMIN' ? 'tag-brand' : u.role === 'QUAN_LY' ? 'tag-ok' : ''}">${esc(ROLE_LABEL[u.role])}</span>`;
-      return `<button type="button" class="acc ${locked ? 'locked' : ''}" data-acc="${esc(u.email)}">
-        <span class="avatar">${esc(initials(u.name))}</span>
-        <span class="meta"><span class="n" style="display:block">${esc(u.name)} <span>· ${esc(u.title)}</span></span>
-        <span class="e">${esc(u.email)} · ${esc(AREA_LABEL[u.area] || u.area)} · ${u.canEdit ? icon('pencil', 'ic-sm') + 'Được sửa' : icon('lock', 'ic-sm') + 'Chỉ xem'}</span></span>
-        ${roleTag}
+      const perm = locked ? '' : (u.canEdit ? `<span class="perm on">${icon('pencil')}Được sửa</span>` : `<span class="perm">${icon('lock')}Chỉ xem</span>`);
+      return `<button type="button" class="acc ${locked ? 'locked' : ''}" data-acc="${esc(u.email)}" title="${esc(u.email)}">
+        <span class="avatar av-${esc(u.role)}">${esc(initials(u.name))}</span>
+        <span class="meta"><span class="n" style="display:block">${esc(u.name)}</span>
+        <span class="e">${esc(u.title)} · ${esc(AREA_LABEL[u.area] || u.area)}</span></span>
+        <span class="side">${roleTag}${perm}</span>
       </button>`;
     }).join('');
   }
