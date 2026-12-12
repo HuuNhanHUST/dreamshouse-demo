@@ -1592,7 +1592,9 @@
       badge.querySelector('.gps-txt').textContent = `${STATE.gps.lat}, ${STATE.gps.lng}`;
       badge.title = `Vị trí: ${STATE.gps.text} · bấm để cập nhật`;
       byId('loginGpsNotice').className = 'gps-line ok';
-      byId('loginGpsText').textContent = `Đã bật định vị · ${STATE.gps.text}`;
+      byId('loginGpsText').textContent = STATE.gps.sample
+        ? `Đang dùng GPS mẫu · ${STATE.gps.text}`
+        : `Đã bật định vị · ${STATE.gps.text}`;
       byId('loginGpsSample').classList.add('hidden');
       byId('gpsBanner').classList.add('hidden');
       closeModal('gpsBlockOverlay');
@@ -1615,13 +1617,18 @@
     }
   }
 
+  function sampleGpsForArea(area) {
+    return area === 'Q9'
+      ? { lat: '10.842800', lng: '106.838200', place: 'Vinhomes Grand Park' }
+      : { lat: '10.794600', lng: '106.721900', place: 'Vinhomes Central Park' };
+  }
+
   function useSampleGps() {
-    const q9 = STATE.user && STATE.user.area === 'Q9';
-    const [lat, lng, place] = q9 ? ['10.842800', '106.838200', 'Vinhomes Grand Park (Q9)'] : ['10.794600', '106.721900', 'Vinhomes Central Park'];
+    const { lat, lng, place } = sampleGpsForArea(STATE.user && STATE.user.area);
     if (STATE.gps.watchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(STATE.gps.watchId); STATE.gps.watchId = null; }
-    Object.assign(STATE.gps, { ok: true, sample: true, lat, lng, acc: 15, text: `${lat}, ${lng} (±15m · vị trí mẫu ${place})` });
+    Object.assign(STATE.gps, { ok: true, sample: true, lat, lng, acc: null, text: `${lat}, ${lng} (vị trí mẫu · điểm đại diện ${place})` });
     updateGpsUI(true);
-    showToast(`Đang dùng vị trí mẫu: ${place}.`, 'ok');
+    showToast(`Đang dùng GPS mẫu tại điểm đại diện ${place}.`, 'ok');
   }
 
   /* =========================================================================
@@ -2950,7 +2957,8 @@
         x.fillStyle = '#FCD34D'; x.font = '700 14px Arial'; x.fillText(`DREAM'S HOUSE · ${cat}`, 14, 322);
         x.fillStyle = '#fff'; x.font = '500 13px Arial'; x.fillText(`Căn: ${room} · ${u.name}`, 14, 344);
         const url = c.toDataURL('image/jpeg', 0.8);
-        photos.push({ time: stamp(), email: u.email, name: u.name, title: u.title, roomCode: room, category: cat, gps: '10.794600, 106.721900', note, fileId: '', viewUrl: url, thumbUrl: url, folderName: `${u.name} (${u.email})` });
+        const gps = sampleGpsForArea(u.area);
+        photos.push({ time: stamp(), email: u.email, name: u.name, title: u.title, roomCode: room, category: cat, gps: `${gps.lat}, ${gps.lng} (vị trí mẫu · điểm đại diện ${gps.place})`, note, fileId: '', viewUrl: url, thumbUrl: url, folderName: `${u.name} (${u.email})` });
       });
     }
 
