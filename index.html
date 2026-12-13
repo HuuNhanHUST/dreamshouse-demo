@@ -479,14 +479,10 @@
       z-index: 5;
       right: 12px;
       bottom: 12px;
-      min-width: 112px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(10,8,7,.58);
       color: #fff;
       text-align: right;
       pointer-events: none;
-      backdrop-filter: blur(6px);
+      text-shadow: 0 2px 5px rgba(0,0,0,.85);
     }
     .tm-live-watermark.hidden { display: none; }
     .tm-live-watermark b {
@@ -504,12 +500,7 @@
     .tm-live-mark.hidden { display: none; }
     .tm-live-info {
       min-width: 0;
-      padding: 10px 12px;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(12,10,9,.78), rgba(12,10,9,.48));
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      padding: 0;
     }
     .tm-live-top {
       display: flex;
@@ -3137,22 +3128,13 @@
     const fsBig = Math.max(24, Math.round(w * 0.038));
     const fsSub = Math.max(13, Math.round(w * 0.016));
     const lh = Math.round(fsSub * 1.42);
-    const boxW = Math.round(w * (w < 800 ? 0.64 : 0.40));
-    const boxH = fsBig + lh * 5 + pad * 2.2;
-    const boxX = pad;
-    const boxY = h - boxH - pad;
-
+    const boxW = Math.round(w * (w < 800 ? 0.64 : 0.46));
+    const tx = pad;
+    let ty = h - pad - lh * 4 - fsSub;
     ctx.save();
-    ctx.fillStyle = 'rgba(10,8,7,.78)';
-    ctx.beginPath();
-    ctx.roundRect(boxX, boxY, boxW, boxH, Math.max(8, Math.round(w * .012)));
-    ctx.fill();
-    ctx.fillStyle = '#F58E16';
-    ctx.fillRect(boxX, boxY + 18, Math.max(5, Math.round(w * .006)), boxH - 36);
-    ctx.restore();
-
-    const tx = boxX + pad;
-    let ty = boxY + pad + fsBig;
+    ctx.shadowColor = 'rgba(0,0,0,.85)';
+    ctx.shadowBlur = Math.max(4, Math.round(w * .006));
+    ctx.shadowOffsetY = 1;
     const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
     const dateStr = `${WEEKDAYS[now.getDay()]}, ${now.toLocaleDateString('vi-VN')}`;
     ctx.fillStyle = '#FFFFFF'; ctx.font = `700 ${fsBig}px Arial, sans-serif`;
@@ -3173,23 +3155,21 @@
       ctx.font = l.f;
       ctx.fillText(fitText(ctx, l.t, boxW - pad * 2 - 8), tx, ty);
     });
+    ctx.restore();
 
-    const markW = Math.round(w * 0.21);
-    const markH = Math.max(64, Math.round(h * 0.09));
-    const markX = w - markW - pad;
-    const markY = h - markH - pad;
+    const markX = w - pad;
+    const markY = h - pad;
     ctx.save();
-    ctx.fillStyle = 'rgba(10,8,7,.58)';
-    ctx.beginPath();
-    ctx.roundRect(markX, markY, markW, markH, Math.max(6, Math.round(w * .008)));
-    ctx.fill();
+    ctx.shadowColor = 'rgba(0,0,0,.85)';
+    ctx.shadowBlur = Math.max(4, Math.round(w * .006));
+    ctx.shadowOffsetY = 1;
     ctx.textAlign = 'right';
     ctx.fillStyle = '#FCD34D';
     ctx.font = `700 ${Math.max(12, Math.round(w * .018))}px Arial, sans-serif`;
-    ctx.fillText('Timemark', markX + markW - pad * .55, markY + markH * .42);
+    ctx.fillText('Timemark', markX, markY - lh);
     ctx.fillStyle = 'rgba(255,255,255,.82)';
     ctx.font = `500 ${Math.max(9, Math.round(w * .011))}px Arial, sans-serif`;
-    ctx.fillText('100% Chính xác', markX + markW - pad * .55, markY + markH * .72);
+    ctx.fillText('100% Chính xác', markX, markY);
     ctx.restore();
 
     STATE.capturedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
