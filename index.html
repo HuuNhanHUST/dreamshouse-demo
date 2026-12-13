@@ -463,6 +463,87 @@
     @media (max-width: 1100px) { .tm-layout { grid-template-columns: 1fr; } }
     .camera-box { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0C0A09; border-radius: var(--r); overflow: hidden; display: grid; place-items: center; color: #A8A29E; }
     .camera-box video, .camera-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tm-live-mark {
+      position: absolute;
+      z-index: 5;
+      left: 12px;
+      bottom: 12px;
+      width: min(48%, 300px);
+      display: block;
+      color: #fff;
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,.55);
+    }
+    .tm-live-watermark {
+      position: absolute;
+      z-index: 5;
+      right: 12px;
+      bottom: 12px;
+      min-width: 112px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(10,8,7,.58);
+      color: #fff;
+      text-align: right;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    .tm-live-watermark.hidden { display: none; }
+    .tm-live-watermark b {
+      display: block;
+      color: #FCD34D;
+      font-size: 12px;
+      line-height: 1.1;
+    }
+    .tm-live-watermark span {
+      display: block;
+      margin-top: 3px;
+      font-size: 9.5px;
+      color: rgba(255,255,255,.82);
+    }
+    .tm-live-mark.hidden { display: none; }
+    .tm-live-info {
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(12,10,9,.78), rgba(12,10,9,.48));
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .tm-live-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      margin-bottom: 3px;
+    }
+    .tm-live-brand {
+      color: #ffd38a;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+    .tm-live-time {
+      display: block;
+      font-family: var(--mono);
+      font-size: clamp(20px, 4vw, 30px);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+    .tm-live-place {
+      display: block;
+      max-width: 100%;
+      margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+      color: rgba(255,255,255,.92);
+    }
+    .tm-live-place .ic { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
     .cam-ph { text-align: center; font-size: 13px; padding: 20px; line-height: 1.55; }
     .cam-ph .ic { width: 24px; height: 24px; color: #78716C; margin-bottom: 8px; }
     .shutter { position: absolute; z-index: 3; bottom: 14px; left: 50%; transform: translateX(-50%); width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fff; background: transparent; display: grid; place-items: center; }
@@ -838,6 +919,510 @@
     @media (max-width: 1024px) {
       .bn-item { min-height: 56px; font-size: 12px; }
     }
+
+    /* Login screen: compact layout matching the supplied mockup */
+    .login-main {
+      justify-content: center;
+      padding: 18px 14px;
+    }
+    .login-form {
+      width: 390px;
+      max-width: calc(100vw - 28px);
+      margin: auto;
+      gap: 12px;
+      padding: 14px 26px 16px;
+      border: 1px solid rgba(125,42,20,.08);
+      border-radius: 18px;
+      background: rgba(255,253,250,.98);
+      box-shadow: 0 18px 40px -28px rgba(75,55,42,.32);
+    }
+    .login-brand::before,
+    #loginScreen::before,
+    #loginScreen::after {
+      display: none;
+    }
+    .login-brand {
+      margin: 0;
+      padding: 0;
+    }
+    .login-brand .brandmark {
+      width: 176px;
+      height: 140px;
+      margin: -16px 0 -28px;
+      filter: none;
+    }
+    .login-brand .bn {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .login-brand .bs {
+      margin: 0;
+      font-size: 23px;
+    }
+    .login-brand .bt {
+      margin: 7px auto 0;
+      max-width: 330px;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+    .login-card {
+      max-width: none;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none;
+    }
+    .login-card::before {
+      display: none;
+    }
+    .login-card h1 {
+      display: none;
+    }
+    .login-card .lead {
+      max-width: none;
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 11.5px !important;
+      line-height: 1.4;
+      color: #3f75a9;
+    }
+    .login-card .field {
+      margin-bottom: 10px;
+    }
+    #loginEmail {
+      height: 45px;
+      min-height: 45px;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+    .login-card .btn-primary {
+      height: 43px;
+      min-height: 43px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .gps-line {
+      display: none;
+    }
+    .login-foot {
+      display: none;
+    }
+    .demo-acc {
+      width: 100%;
+      max-width: none;
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px solid #e8ddf1;
+    }
+    .demo-acc h4 {
+      margin: 0 0 7px;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      color: #8d88ba !important;
+    }
+    .demo-acc .acc-list {
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+    .demo-acc .acc {
+      min-height: 54px;
+      grid-template-columns: 0 minmax(0,1fr) auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-color: #e5ddd5;
+      background: #fff;
+    }
+    .demo-acc .acc .avatar {
+      display: none;
+    }
+    .demo-acc .acc .meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+    }
+    .demo-acc .acc .meta b {
+      display: block;
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .demo-acc .acc .meta small {
+      display: block;
+      font-size: 9.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .demo-acc .acc .side {
+      display: flex;
+    }
+    .demo-acc > .hint {
+      margin-top: 8px !important;
+      font-size: 9.5px;
+      line-height: 1.35;
+    }
+
+    /* Premium visual pass */
+    #loginScreen {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(245, 142, 22, .14), transparent 24rem),
+        radial-gradient(circle at 88% 82%, rgba(125, 42, 20, .10), transparent 28rem),
+        linear-gradient(145deg, #fbf7f1 0%, #f4ede5 100%);
+    }
+    #loginScreen::before,
+    #loginScreen::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border: 1px solid rgba(125, 42, 20, .08);
+      transform: rotate(30deg);
+    }
+    #loginScreen::before {
+      width: 420px;
+      height: 420px;
+      left: -260px;
+      top: 12%;
+      border-radius: 72px;
+      box-shadow: 0 0 0 52px rgba(125, 42, 20, .025), 0 0 0 104px rgba(245, 142, 22, .018);
+    }
+    #loginScreen::after {
+      width: 320px;
+      height: 320px;
+      right: -210px;
+      bottom: -40px;
+      border-radius: 60px;
+      box-shadow: 0 0 0 42px rgba(125, 42, 20, .025);
+    }
+    .login-main {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      background: transparent !important;
+    }
+    .login-form {
+      position: relative;
+      max-width: 430px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "brand"
+        "form"
+        "demo";
+      column-gap: 0;
+      row-gap: 14px;
+      margin: auto;
+    }
+    .login-brand {
+      position: relative;
+      padding: 0 12px;
+      margin: 0;
+    }
+    .login-brand .brandmark {
+      width: 220px;
+      height: 176px;
+      margin: -18px 0 -32px;
+      filter: none;
+    }
+    .login-brand .bn {
+      margin-top: 0;
+      font-size: 21px;
+      letter-spacing: -.2px;
+    }
+    .login-brand .bs {
+      margin-top: 0;
+      font-size: 27px;
+    }
+    .login-brand .bt {
+      max-width: 390px;
+      margin: 8px auto 0;
+      color: #78665a;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .login-brand::before {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.82) 0 42%, rgba(255,255,255,.32) 43% 58%, transparent 59%);
+      z-index: -1;
+    }
+    .login-brand .brandmark {
+      width: 285px;
+      filter: drop-shadow(0 18px 18px rgba(125, 42, 20, .10));
+      margin: -8px 0 -18px;
+    }
+    .login-brand .bn {
+      margin-top: 4px;
+      font-size: 31px;
+      letter-spacing: -.5px;
+    }
+    .login-brand .bs {
+      margin-top: 2px;
+      font-size: 38px;
+    }
+    .login-brand .bt {
+      max-width: 390px;
+      margin: 16px auto 0;
+      color: #78665a;
+      font-size: 14px;
+      letter-spacing: .1px;
+    }
+    .login-card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      padding: 24px 20px 18px;
+      border: 1px solid rgba(125, 42, 20, .10) !important;
+      border-radius: 18px !important;
+      background: rgba(255, 253, 250, .96) !important;
+      box-shadow:
+        0 14px 36px -24px rgba(75, 55, 42, .28),
+        0 3px 10px -6px rgba(75, 55, 42, .12) !important;
+      backdrop-filter: blur(14px);
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 42px auto;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .login-card h1 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      display: none;
+      font-size: 28px !important;
+      margin-bottom: 6px;
+    }
+    .login-card .lead {
+      max-width: 360px;
+      margin: 0 auto 14px;
+      line-height: 1.55;
+      font-size: 12px !important;
+      color: #4f79a8;
+    }
+    .login-card .field {
+      margin-bottom: 18px;
+    }
+    .login-card .label {
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    #loginEmail {
+      height: 52px;
+      border-radius: 10px;
+      border-color: #decfc2;
+      background: #fffdfa;
+      padding: 0 16px;
+      box-shadow: inset 0 1px 2px rgba(75,55,42,.025);
+    }
+    #loginEmail:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(125,42,20,.09);
+    }
+    .login-card .btn-primary {
+      height: 52px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8d351f 0%, #6f2513 100%);
+      border: 0;
+      box-shadow: 0 12px 22px -12px rgba(125,42,20,.65);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .login-card .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 16px 26px -12px rgba(125,42,20,.72);
+    }
+    .otp-row {
+      gap: 7px;
+    }
+    .otp-box {
+      height: 54px;
+      border-radius: 10px;
+      background: #fffdfa;
+    }
+    .otp-sent {
+      line-height: 1.6;
+    }
+    .gps-line {
+      margin-top: 18px;
+      justify-content: center;
+      border-radius: 10px;
+      background: #f7f2ec;
+      padding: 10px 12px;
+    }
+    .login-foot {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      color: #8a7a6e;
+    }
+    .demo-acc {
+      max-width: 390px;
+      justify-self: center;
+    }
+    .demo-acc h4 {
+      text-align: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #927c6d !important;
+    }
+    .demo-acc .acc {
+      background: rgba(255,255,255,.58);
+      border: 1px solid rgba(125,42,20,.08);
+      border-radius: 10px;
+    }
+    [data-theme="dark"] #loginScreen {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(245,142,22,.10), transparent 24rem),
+        radial-gradient(circle at 88% 82%, rgba(227,135,91,.08), transparent 28rem),
+        linear-gradient(145deg, #201915 0%, #171310 100%);
+    }
+    [data-theme="dark"] .login-card {
+      background: rgba(33,27,23,.96) !important;
+      border-color: #49372e !important;
+    }
+    [data-theme="dark"] .login-brand .bt,
+    [data-theme="dark"] .login-foot,
+    [data-theme="dark"] .demo-acc h4 {
+      color: #baa99d !important;
+    }
+    [data-theme="dark"] #loginEmail,
+    [data-theme="dark"] .otp-box {
+      background: #29211d;
+      border-color: #59483d;
+    }
+    [data-theme="dark"] .gps-line {
+      background: #2a221e;
+    }
+    [data-theme="dark"] .demo-acc .acc {
+      background: rgba(255,255,255,.035);
+      border-color: #49372e;
+    }
+
+    /* Modern application shell */
+    .topbar {
+      background: rgba(247,242,236,.88);
+      backdrop-filter: blur(16px);
+    }
+    [data-theme="dark"] .topbar {
+      background: rgba(23,19,16,.88);
+    }
+    .panel,
+    .login-card {
+      box-shadow: 0 8px 30px -24px rgba(55,38,27,.38);
+    }
+    .panel-hd {
+      background: linear-gradient(180deg, rgba(255,255,255,.38), transparent);
+    }
+    .nav-item {
+      border-radius: 9px;
+      transition: transform .16s ease, background .16s ease, color .16s ease;
+    }
+    .nav-item:hover {
+      transform: translateX(2px);
+    }
+    .btn,
+    .input,
+    .select {
+      border-radius: 9px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #8d351f 0%, #702713 100%);
+    }
+    .stat {
+      min-height: 96px;
+      justify-content: center;
+    }
+    .stat-v {
+      font-size: 28px;
+    }
+    .stat.active::after {
+      height: 3px;
+      border-radius: 999px 999px 0 0;
+    }
+    .acc,
+    .rl-row,
+    .rc {
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .acc:hover,
+    .rc:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 760px) {
+      #loginScreen::before,
+      #loginScreen::after {
+        opacity: .55;
+      }
+      .login-main {
+        min-height: 100dvh;
+        justify-content: flex-start;
+        overflow-y: auto;
+        padding: 20px 14px 16px;
+      }
+      .login-form {
+        gap: 14px;
+      }
+      .login-brand {
+        padding: 0 8px;
+      }
+      .login-brand::before {
+        width: 240px;
+        height: 240px;
+      }
+      .login-brand .brandmark {
+        width: 205px;
+        margin: -14px 0 -24px;
+      }
+      .login-brand .bn {
+        font-size: 24px;
+      }
+      .login-brand .bs {
+        font-size: 31px;
+      }
+      .login-brand .bt {
+        max-width: 300px;
+        margin-top: 8px;
+        font-size: 12px;
+      }
+      .login-card {
+        border-radius: 18px !important;
+        padding: 24px 18px 20px;
+      }
+      .login-card h1 {
+        font-size: 28px !important;
+      }
+      .login-card .lead {
+        margin-bottom: 20px;
+        font-size: 13.5px;
+      }
+      .login-foot {
+        margin-top: 14px;
+      }
+      .demo-acc {
+        max-width: 100%;
+      }
+      .stat {
+        min-height: 86px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -902,15 +1487,15 @@
 
       <div class="login-card">
       <h1 id="loginTitle">Đăng nhập</h1>
-      <p class="lead" id="loginLead">Nhập Gmail đã được cấp quyền, chúng tôi sẽ gửi mã xác thực 6 số.</p>
+      <p class="lead" id="loginLead">Tài khoản Gmail được cấp quyền</p>
       <span id="step2Bar" class="hidden"></span>
 
       <form id="stepEmail" onsubmit="event.preventDefault(); handleRequestOtp();">
         <div class="field">
-          <label class="label" for="loginEmail">Gmail</label>
-          <input id="loginEmail" class="input" type="email" placeholder="ten.nhanvien@gmail.com" autocomplete="email" required>
+          <label class="label hidden" for="loginEmail">Gmail</label>
+          <input id="loginEmail" class="input" type="email" placeholder="VD: admin@dreamshouse.vn" autocomplete="email" required>
         </div>
-        <button id="btnSendOtp" type="submit" class="btn btn-primary btn-lg btn-block">Tiếp tục</button>
+        <button id="btnSendOtp" type="submit" class="btn btn-primary btn-lg btn-block">Gửi mã xác thực OTP qua Gmail</button>
       </form>
 
       <form id="stepOtp" class="hidden" onsubmit="event.preventDefault(); handleVerifyOtp();">
@@ -938,9 +1523,9 @@
       </div>
 
       <div id="demoNote" class="demo-acc hidden">
-        <h4>Hoặc chọn nhanh tài khoản demo</h4>
+        <h4>Chọn nhanh tài khoản demo (1 chạm)</h4>
         <div id="demoAccounts" class="acc-list"></div>
-        <p class="hint" style="margin:10px 0 0;text-align:center">Bản xem thử dùng dữ liệu mẫu, không gửi email thật. Cũng có thể nhập Gmail bất kỳ và 6 số bất kỳ.</p>
+        <p class="hint" style="margin:10px 0 0;text-align:center">Hệ thống demo. Nhập Gmail &amp; OTP bất kỳ để đăng nhập.</p>
       </div>
     </div>
 
@@ -1106,6 +1691,22 @@
               <div class="camera-box">
                 <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
                 <img id="capturedPreview" class="hidden" alt="Ảnh Timemark đã đóng dấu">
+                <div id="tmLiveMark" class="tm-live-mark hidden" aria-live="polite">
+                  <div class="tm-live-info">
+                    <div class="tm-live-top">
+                      <span class="tm-live-brand">DREAM'S HOUSE</span>
+                    </div>
+                    <time class="tm-live-time" id="tmLiveTime">--:--:--</time>
+                    <span class="tm-live-place" id="tmLiveDate">--/--/----</span>
+                    <span class="tm-live-place" id="tmLivePlace">
+                      <svg class="ic"><use href="#i-pin"/></svg><span>Đang lấy vị trí GPS…</span>
+                    </span>
+                  </div>
+                </div>
+                <div id="tmLiveWatermark" class="tm-live-watermark hidden">
+                  <b>Timemark</b>
+                  <span>100% Chính xác</span>
+                </div>
                 <div id="cameraPlaceholder" class="cam-ph">
                   <svg class="ic"><use href="#i-camera"/></svg><br>
                   Bật camera hoặc chọn ảnh có sẵn.<br>Ảnh được đóng dấu giờ, GPS và nhân sự.
@@ -1446,7 +2047,17 @@
       renderDemoAccounts();
     }
     setInterval(() => {
-      if (STATE.activeTab === 'timemark') byId('tmClock').textContent = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      if (STATE.activeTab === 'timemark') {
+        const now = new Date();
+        const time = now.toLocaleTimeString('vi-VN', { hour12: false });
+        byId('tmClock').textContent = time;
+        if (byId('tmLiveTime')) byId('tmLiveTime').textContent = time;
+        if (byId('tmLiveDate')) byId('tmLiveDate').textContent = `${WEEKDAYS[now.getDay()]}, ${now.toLocaleDateString('vi-VN')}`;
+        if (byId('tmLivePlace')) {
+          const place = STATE.gps.place || STATE.gps.text || 'Chưa có vị trí GPS';
+          byId('tmLivePlace').querySelector('span').textContent = place;
+        }
+      }
     }, 1000);
 
     setupOtpBoxes();
@@ -2460,6 +3071,8 @@
         v.classList.remove('hidden');
         byId('cameraPlaceholder').classList.add('hidden');
         byId('capturedPreview').classList.add('hidden');
+        byId('tmLiveMark').classList.remove('hidden');
+        byId('tmLiveWatermark').classList.remove('hidden');
         byId('btnSnapCam').classList.remove('hidden');
         byId('btnStartCam').innerHTML = `${icon('x')}<span>Tắt camera</span>`;
       })
@@ -2469,6 +3082,9 @@
   function stopCamera() {
     if (STATE.camStream) { STATE.camStream.getTracks().forEach(t => t.stop()); STATE.camStream = null; }
     byId('cameraVideo').classList.add('hidden');
+    byId('tmLiveMark').classList.add('hidden');
+    byId('tmLiveWatermark').classList.add('hidden');
+    byId('tmLiveWatermark').classList.add('hidden');
     byId('btnSnapCam').classList.add('hidden');
     byId('btnStartCam').innerHTML = `${icon('camera')}<span>Bật camera</span>`;
     if (!STATE.capturedDataUrl) byId('cameraPlaceholder').classList.remove('hidden');
@@ -2517,46 +3133,71 @@
     const u = STATE.user;
     const staff = u ? `${u.name}${u.title ? ' - ' + u.title : ''} (${u.email})` : '';
 
-    const pad = Math.round(w * 0.03);
-    const fsBig = Math.max(26, Math.round(w * 0.045));
-    const fsSub = Math.max(14, Math.round(w * 0.019));
-    const lh = Math.round(fsSub * 1.5);
-    const lines = [
-      { t: `DREAM'S HOUSE · ${cat}`, c: '#FCD34D', f: `700 ${fsSub}px Arial, sans-serif` },
-      { t: `Căn: ${room}`, c: '#FFFFFF', f: `700 ${fsSub}px Arial, sans-serif` },
-      { t: `Nhân sự: ${staff}`, c: '#FFFFFF', f: `500 ${fsSub}px Arial, sans-serif` },
-      { t: `GPS: ${STATE.gps.text}`, c: '#86EFAC', f: `500 ${fsSub}px Arial, sans-serif` }
-    ];
-    if (note) lines.push({ t: `Ghi chú: ${note}`, c: '#E7E5E4', f: `500 ${fsSub}px Arial, sans-serif` });
+    const pad = Math.round(w * 0.025);
+    const fsBig = Math.max(24, Math.round(w * 0.038));
+    const fsSub = Math.max(13, Math.round(w * 0.016));
+    const lh = Math.round(fsSub * 1.42);
+    const boxW = Math.round(w * (w < 800 ? 0.64 : 0.40));
+    const boxH = fsBig + lh * 5 + pad * 2.2;
+    const boxX = pad;
+    const boxY = h - boxH - pad;
 
-    const boxH = fsBig + 14 + lines.length * lh + pad;
-    const grad = ctx.createLinearGradient(0, h - boxH - 40, 0, h);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(0.3, 'rgba(12,10,9,0.7)');
-    grad.addColorStop(1, 'rgba(12,10,9,0.92)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, h - boxH - 40, w, boxH + 40);
-
-    const top = h - boxH;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,8,7,.78)';
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, Math.max(8, Math.round(w * .012)));
+    ctx.fill();
     ctx.fillStyle = '#F58E16';
-    ctx.fillRect(pad, top + 4, Math.max(4, Math.round(w * 0.005)), boxH - pad - 4);
+    ctx.fillRect(boxX, boxY + 18, Math.max(5, Math.round(w * .006)), boxH - 36);
+    ctx.restore();
 
-    const tx = pad + Math.max(14, Math.round(w * 0.018));
+    const tx = boxX + pad;
+    let ty = boxY + pad + fsBig;
     const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
     const dateStr = `${WEEKDAYS[now.getDay()]}, ${now.toLocaleDateString('vi-VN')}`;
-    let ty = top + fsBig;
     ctx.fillStyle = '#FFFFFF'; ctx.font = `700 ${fsBig}px Arial, sans-serif`;
     ctx.fillText(timeStr, tx, ty);
     const tw = ctx.measureText(timeStr).width;
     ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = `500 ${fsSub}px Arial, sans-serif`;
     ctx.fillText(dateStr, tx + tw + Math.round(fsSub * 0.8), ty);
-    ty += 14;
-    lines.forEach(l => { ty += lh; ctx.fillStyle = l.c; ctx.font = l.f; ctx.fillText(fitText(ctx, l.t, w - tx - pad), tx, ty); });
+    ty += lh;
+    const compactLines = [
+      { t: `DREAM'S HOUSE · ${room}`, c: '#FCD34D', f: `700 ${fsSub}px Arial, sans-serif` },
+      { t: STATE.gps.place || STATE.gps.text, c: '#86EFAC', f: `500 ${fsSub}px Arial, sans-serif` },
+      { t: staff, c: '#FFFFFF', f: `500 ${fsSub}px Arial, sans-serif` },
+      { t: `${cat}${note ? ' · ' + note : ''}`, c: '#E7E5E4', f: `500 ${fsSub}px Arial, sans-serif` }
+    ];
+    compactLines.forEach(l => {
+      ty += lh;
+      ctx.fillStyle = l.c;
+      ctx.font = l.f;
+      ctx.fillText(fitText(ctx, l.t, boxW - pad * 2 - 8), tx, ty);
+    });
+
+    const markW = Math.round(w * 0.21);
+    const markH = Math.max(64, Math.round(h * 0.09));
+    const markX = w - markW - pad;
+    const markY = h - markH - pad;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,8,7,.58)';
+    ctx.beginPath();
+    ctx.roundRect(markX, markY, markW, markH, Math.max(6, Math.round(w * .008)));
+    ctx.fill();
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FCD34D';
+    ctx.font = `700 ${Math.max(12, Math.round(w * .018))}px Arial, sans-serif`;
+    ctx.fillText('Timemark', markX + markW - pad * .55, markY + markH * .42);
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.font = `500 ${Math.max(9, Math.round(w * .011))}px Arial, sans-serif`;
+    ctx.fillText('100% Chính xác', markX + markW - pad * .55, markY + markH * .72);
+    ctx.restore();
 
     STATE.capturedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
     const p = byId('capturedPreview');
     p.src = STATE.capturedDataUrl;
     p.classList.remove('hidden');
+    byId('tmLiveMark').classList.add('hidden');
+    byId('tmLiveWatermark').classList.remove('hidden');
     byId('cameraPlaceholder').classList.add('hidden');
     byId('btnUploadPhoto').disabled = false;
     if (announce) showToast('Đã đóng dấu Timemark. Kiểm tra lại rồi bấm "Lưu lên Google Drive".', 'ok');
@@ -2631,6 +3272,8 @@
           reset(true);
           byId('tmNote').value = '';
           byId('capturedPreview').classList.add('hidden');
+          byId('tmLiveMark').classList.add('hidden');
+          byId('tmLiveWatermark').classList.add('hidden');
           byId('cameraPlaceholder').classList.remove('hidden');
           showToast(res.message, 'ok');
           loadTimemarkPhotos(STATE.activeFolderFilter);
