@@ -19,21 +19,21 @@
       --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
       --brand: #7D2A14;
-      --brand-hover: #682210;
+      --brand-hover: #5F220F;
       --brand-fg: #7D2A14;
-      --brand-tint: #F8EFEA;
+      --brand-tint: #F6F4F1;
       --accent: #F58E16;
 
-      --bg: #F7F2EC;
-      --panel: #FFFCF8;
-      --subtle: #F3EBE3;
-      --hover: #EDE2D8;
-      --line: #E5D8CD;
-      --line-2: #D4C3B6;
-      --fg: #302821;
-      --fg-2: #51443B;
-      --fg-3: #6C5F55;
-      --fg-4: #786A60;
+      --bg: #F6F4F1;
+      --panel: #FFFFFF;
+      --subtle: #F1EFEA;
+      --hover: #E9E5DF;
+      --line: #E5E7EB;
+      --line-2: #D1D5DB;
+      --fg: #1F2937;
+      --fg-2: #374151;
+      --fg-3: #6B7280;
+      --fg-4: #9CA3AF;
       --ring: 0 0 0 3px rgba(125, 42, 20, .20);
 
       --st-GREEN: #16A34A;
@@ -202,8 +202,8 @@
     .login-form { width: 100%; max-width: 420px; margin: auto 0; }
     .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
     .login-brand svg { width: 260px; height: auto; margin-bottom: 0; }
-    .login-brand .bn { font-size: 27px; font-weight: 700; letter-spacing: .2px; color: #171412; line-height: 1.1; }
-    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; color: #171412; line-height: 1.1; margin-top: 0; }
+    .login-brand .bn { font-size: 27px; font-weight: 700; letter-spacing: .2px; color: var(--fg); line-height: 1.1; }
+    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; color: var(--brand); line-height: 1.1; margin-top: 0; }
     [data-theme="dark"] .login-brand .bn, [data-theme="dark"] .login-brand .bs { color: var(--fg); }
     .login-brand .bt { font-size: 12.5px; color: var(--fg-3); margin-top: 8px; }
     .login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 22px; box-shadow: 0 1px 2px rgba(12,10,9,.04), 0 12px 32px -16px rgba(12,10,9,.12); }
@@ -765,15 +765,15 @@
     }
 
     body { font-family: var(--font); letter-spacing: 0; }
-    .sidebar { background: #F0E6DC; border-color: #E1D2C5; }
-    .sidebar .wordmark b, .sidebar .nav-item, .sidebar .sb-actions .btn { color: #49372E; }
+    .sidebar { background: #F6F4F1; border-color: #E5E7EB; }
+    .sidebar .wordmark b, .sidebar .nav-item, .sidebar .sb-actions .btn { color: #1F2937; }
     .sidebar .wordmark i { color: var(--accent); }
-    .sidebar .nav-label, .sidebar .nav-item .ic, .sidebar .me .s { color: #79695D; }
+    .sidebar .nav-label, .sidebar .nav-item .ic, .sidebar .me .s { color: #6B7280; }
     .sidebar .nav-item:hover { background: rgba(125,42,20,.08); color: var(--fg); }
     .sidebar .nav-item.active { background: rgba(125,42,20,.12); border-color: rgba(125,42,20,.16); color: var(--fg); box-shadow: none; }
     .sidebar .nav-item.active .ic { color: var(--brand-fg); }
-    .sidebar .sb-actions .btn .ic { color: #79695D; }
-    .sidebar .sb-foot { border-color: #E1D2C5; }
+    .sidebar .sb-actions .btn .ic { color: #6B7280; }
+    .sidebar .sb-foot { border-color: #E5E7EB; }
     .sidebar .avatar.brand { background: var(--brand); border-color: var(--brand); color: #fff; }
     .brandmark { display: block; flex: none; }
     [data-theme="dark"] .sidebar { background: #261D18; border-color: #43352D; }
@@ -796,7 +796,7 @@
     .panel-hd h2, .list-bar .ttl { font-size: 14px; }
     .section-gap { height: 14px; }
     .stat-v { letter-spacing: 0; }
-    .rl-head, table.dt th { background: #F5F1ED; }
+    .rl-head, table.dt th { background: #F6F4F1; }
     [data-theme="dark"] .rl-head, [data-theme="dark"] table.dt th { background: var(--subtle); }
     .rl-row { min-height: 60px; }
     .rl-row:hover, table.dt tbody tr:hover td { background: color-mix(in srgb, var(--brand-tint) 55%, var(--panel)); }
@@ -818,7 +818,7 @@
     .login-main {
       justify-content: center;
       padding: 48px 24px 24px;
-      background: linear-gradient(135deg, #F1E5DA 0%, #F8F3ED 58%, #EEE0D3 100%);
+      background: linear-gradient(135deg, #F6F4F1 0%, #FFFFFF 58%, #F1EFEA 100%);
     }
     .login-form {
       max-width: 1040px;
@@ -831,9 +831,9 @@
     }
     .login-brand { grid-area: brand; align-items: center; text-align: center; margin: 0; }
     .login-brand .bn { font-size: 27px; letter-spacing: 0; }
-    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; color: #171412; }
+    .login-brand .bs { font-family: 'Dancing Script', cursive; font-size: 34px; color: var(--brand); }
     .login-brand .bt { max-width: 360px; margin-top: 14px; font-size: 14px; line-height: 1.6; }
-    .login-card { grid-area: form; border-radius: 12px; padding: 30px; border-color: #E5D8CD; box-shadow: 0 14px 36px -24px rgba(75,55,42,.20); }
+    .login-card { grid-area: form; border-radius: 12px; padding: 30px; border-color: #E5E7EB; box-shadow: 0 14px 36px -24px rgba(31,41,55,.16); }
     .login-card h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; letter-spacing: 0; text-align: center; }
     .login-card .lead { text-align: center; margin-bottom: 24px; }
     .login-card .gps-line { justify-content: center; }
