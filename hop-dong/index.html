@@ -319,6 +319,24 @@
                 page-break-inside: avoid;
             }
         }
+        /* Danh bạ đã lưu: ô tìm kiếm + danh sách gợi ý */
+        .cp-row { display: flex; gap: 6px; align-items: stretch; }
+        .cp-box { position: relative; flex: 1; min-width: 0; }
+        .cp-box > i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #9a8f86; pointer-events: none; }
+        .cp-box input { width: 100%; padding: 5px 8px 5px 26px !important; font-size: 11.5px; border: 1px dashed #d6ccc2 !important; border-radius: 8px; background: #fff; }
+        .cp-box input:focus { border-style: solid !important; }
+        .cp-save { flex: none; padding: 0 10px; font-size: 11px; font-weight: 700; border-radius: 8px; background: var(--brand); color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+        .cp-save:hover { background: var(--brand-hover); }
+        .cp-results { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #e3dcd3; border-radius: 10px; box-shadow: 0 10px 28px rgba(60, 30, 10, .14); max-height: 280px; overflow-y: auto; padding: 4px; }
+        .cp-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+        .cp-item:hover, .cp-item.is-active { background: #F6F4F1; }
+        .cp-name { font-size: 12px; font-weight: 700; color: #2b211b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cp-sub { font-size: 10.5px; color: #85786d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cp-del { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 6px; color: #b3a79c; font-size: 11px; }
+        .cp-del:hover { background: #fdecea; color: #c0392b; }
+        .cp-empty { padding: 10px; font-size: 11px; color: #85786d; text-align: center; }
+        .cp-hint { font-size: 10.5px; color: #85786d; margin-top: 3px; }
+        .cp-hint b { color: #5F220F; }
     </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden text-gray-800">
@@ -429,7 +447,7 @@
                     </div>
                     <div id="wrapAptCode">
                         <label class="block text-xs font-medium text-gray-700 mb-1">Mã căn hộ (Apt No.)</label>
-                        <input type="text" id="aptCode" value="L5.18.09" oninput="syncAll()" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">
+                        <input type="text" id="aptCode" value="L5.18.09" oninput="onAptCodeInput()" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">
                     </div>
                     <div id="wrapSignPlace">
                         <label class="block text-xs font-medium text-gray-700 mb-1">Địa điểm ký (Việt)</label>
@@ -518,6 +536,15 @@
                             <option value="custom_ind">+ Nhập mới Cá nhân</option>
                             <option value="custom_comp">+ Nhập mới Công ty</option>
                         </select>
+                    </div>
+
+                    <div class="cp-row">
+                        <div class="cp-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="cpSearchA" autocomplete="off" placeholder="Tìm bên cho thuê đã lưu: tên, CCCD, SĐT, mã căn…" onfocus="renderPicker('A')" oninput="renderPicker('A')" onkeydown="pickerKey(event, 'A')" onblur="hidePickerSoon('A')">
+                            <div id="cpResultsA" class="cp-results hidden"></div>
+                        </div>
+                        <button type="button" class="cp-save" onclick="saveParty('A')" title="Lưu bên cho thuê này (kèm tài khoản nhận tiền & mã căn hiện tại)"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
                     </div>
 
                     <div class="flex gap-1 bg-white p-1 rounded-lg border border-orange-200/70">
@@ -644,6 +671,15 @@
                         </select>
                     </div>
 
+                    <div class="cp-row">
+                        <div class="cp-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="cpSearchB" autocomplete="off" placeholder="Tìm bên thuê đã lưu: tên, CCCD/Passport, SĐT, mã căn…" onfocus="renderPicker('B')" oninput="renderPicker('B')" onkeydown="pickerKey(event, 'B')" onblur="hidePickerSoon('B')">
+                            <div id="cpResultsB" class="cp-results hidden"></div>
+                        </div>
+                        <button type="button" class="cp-save" onclick="saveParty('B')" title="Lưu bên thuê này"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+                    </div>
+
                     <div class="flex gap-1 bg-white p-1 rounded-lg border border-blue-200/70">
                         <button type="button" id="btnTypeB_ind" onclick="setPartyType('B', 'individual')" class="flex-1 py-1 text-xs font-semibold rounded-md bg-gray-100 text-gray-600 transition">Cá nhân</button>
                         <button type="button" id="btnTypeB_comp" onclick="setPartyType('B', 'company')" class="flex-1 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white transition">Công ty / Tổ chức</button>
@@ -764,8 +800,16 @@
                     <i class="fa-solid fa-building text-orange-600"></i> 3. Thông tin Căn hộ & Thời hạn thuê
                 </h2>
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Địa chỉ căn hộ / Dự án cho thuê</label>
-                    <textarea id="aptAddress" rows="2" oninput="syncAll()" class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">L5.18.09 Vinhomes Central Park, 720A Điện Biên Phủ, Phường Thạnh Mỹ Tây, TP Hồ Chí Minh</textarea>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label class="block text-xs font-medium text-gray-700">Địa chỉ căn hộ / Dự án cho thuê</label>
+                        <select id="aptProject" onchange="updateAptAddress(true); syncAll();" class="text-[11px] px-1.5 py-0.5 rounded-md border border-gray-300 bg-white text-gray-700">
+                            <option value="auto" selected>Dự án: tự nhận theo mã căn</option>
+                            <option value="vcp">Vinhomes Central Park (Bình Thạnh)</option>
+                            <option value="vgp">Vinhomes Grand Park (Q9)</option>
+                        </select>
+                    </div>
+                    <textarea id="aptAddress" rows="2" oninput="syncAll()" class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">L5.18.09, 720A Điện Biên Phủ, Vinhomes Central Park, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh</textarea>
+                    <div id="aptProjectHint" class="cp-hint"></div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -882,6 +926,14 @@
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-gray-700">Tài khoản nhận tiền thuê (Bên A):</span>
                         <button type="button" onclick="fillBankFromPartyA()" class="text-[11px] text-orange-600 hover:underline font-medium">Lấy từ Bên A</button>
+                    </div>
+                    <div class="cp-row">
+                        <div class="cp-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="cpSearchBank" autocomplete="off" placeholder="Tìm tài khoản đã lưu: chủ TK, số TK, ngân hàng…" onfocus="renderPicker('Bank')" oninput="renderPicker('Bank')" onkeydown="pickerKey(event, 'Bank')" onblur="hidePickerSoon('Bank')">
+                            <div id="cpResultsBank" class="cp-results hidden"></div>
+                        </div>
+                        <button type="button" class="cp-save" onclick="saveBank()" title="Lưu tài khoản nhận tiền này (gắn với Bên A hiện tại)"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
                     </div>
                     <input type="text" id="bankHolder" value="" placeholder="Chủ tài khoản (VD: LÊ PHÚC THỊNH)" oninput="syncAll()" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg">
                     <div class="grid grid-cols-2 gap-2">
@@ -1341,7 +1393,7 @@
         function collectFormValues() {
             const values = {};
             document.querySelectorAll('#formPane input[id], #formPane select[id], #formPane textarea[id]').forEach(el => {
-                if (el.id === 'fileOrderNum' || el.id === 'saleName' || el.id === 'presetA' || el.id === 'presetB') return;
+                if (el.id === 'fileOrderNum' || el.id === 'saleName' || el.id === 'presetA' || el.id === 'presetB' || el.id.startsWith('cpSearch')) return;
                 values[el.id] = el.type === 'checkbox' ? el.checked : el.value;
             });
             return values;
@@ -1445,6 +1497,7 @@
             window.addEventListener('beforeunload', saveNow);
             fitPreviewToScreen();
 
+            initContacts();
             if (hadSaved) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
 
             // Đã kết nối Drive: khóa ô STT và lấy số mới nhất từ bộ đếm chung
@@ -1830,6 +1883,330 @@
             }
             syncAll();
             showToast('Đã điền thông tin tài khoản từ Bên A');
+        }
+
+
+        // ==========================================
+        // DANH BẠ ĐÃ LƯU: BÊN CHO THUÊ / BÊN THUÊ / TÀI KHOẢN / CĂN HỘ
+        // Lưu trên trình duyệt này; không bị xóa khi "Khôi phục gốc".
+        // ==========================================
+        const CONTACTS_KEY = 'dreamshouse_contacts_v1';
+        const IND_FIELDS = ['name', 'gender', 'dob', 'id', 'idDate', 'idPlace', 'nationality', 'phone', 'address'];
+        const COMP_FIELDS = ['name', 'rep', 'role', 'tax', 'phone', 'address', 'email', 'bank'];
+        const B_EXTRA_FIELDS = ['b_ind_name2', 'b_ind_nat2', 'b_ind_id2', 'b_comp_nameEn'];
+        const APT_PROJECTS = {
+            vcp: { label: 'Vinhomes Central Park (Bình Thạnh)', en: 'Vinhomes Central Park', address: '720A Điện Biên Phủ, Vinhomes Central Park, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh' },
+            vgp: { label: 'Vinhomes Grand Park (Q9)', en: 'Vinhomes Grand Park', address: 'Dự án khu dân cư và công viên Phước Thiện, số 88 đường Phước Thiện, KP 29, Phường Long Bình, Thành phố Hồ Chí Minh' }
+        };
+
+        function loadContacts() {
+            const c = storageGet(CONTACTS_KEY) || {};
+            return {
+                parties: Array.isArray(c.parties) ? c.parties : [],
+                banks: Array.isArray(c.banks) ? c.banks : [],
+                apts: c.apts && typeof c.apts === 'object' ? c.apts : {}
+            };
+        }
+        function saveContacts(c) { storageSet(CONTACTS_KEY, c); }
+        function normText(v) {
+            return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+        function normCode(v) { return String(v || '').toUpperCase().replace(/\s+/g, ''); }
+        function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+        function fieldVal(id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+
+        function readParty(party) {
+            const p = party.toLowerCase();
+            const rec = { type: party === 'A' ? state.partyAType : state.partyBType, ind: {}, comp: {}, extra: {} };
+            // Chỉ lưu đúng loại đang chọn (Cá nhân hoặc Công ty)
+            if (rec.type === 'company') {
+                COMP_FIELDS.forEach(f => rec.comp[f] = fieldVal(`${p}_comp_${f}`));
+                if (p === 'b') rec.extra.b_comp_nameEn = fieldVal('b_comp_nameEn');
+            } else {
+                IND_FIELDS.forEach(f => rec.ind[f] = fieldVal(`${p}_ind_${f}`));
+                if (p === 'b') ['b_ind_name2', 'b_ind_nat2', 'b_ind_id2'].forEach(id => rec.extra[id] = fieldVal(id));
+            }
+            return rec;
+        }
+        function partyName(rec) { return rec.type === 'company' ? rec.comp.name : rec.ind.name; }
+        function partyKey(rec) {
+            return rec.type === 'company'
+                ? 'c:' + (normCode(rec.comp.tax) || normText(rec.comp.name))
+                : 'i:' + (normCode(rec.ind.id) || normText(rec.ind.name));
+        }
+        function isPlaceholder(v) { return !v || /^\.{3,}$/.test(v); }
+
+        // Thêm/cập nhật tài khoản đang nhập ở mục 4 (theo số tài khoản)
+        function upsertBank(c) {
+            const account = fieldVal('bankAccount');
+            if (isPlaceholder(account)) return null;
+            const key = normCode(account);
+            let b = c.banks.find(x => normCode(x.account) === key);
+            if (!b) { b = { id: newId() }; c.banks.push(b); }
+            Object.assign(b, { account, holder: fieldVal('bankHolder'), bank: fieldVal('bankName'), updatedAt: Date.now() });
+            return b;
+        }
+
+        function saveParty(party, silent = false) {
+            const rec = readParty(party);
+            const name = partyName(rec);
+            if (isPlaceholder(name)) { if (!silent) showToast(`Bên ${party} chưa có tên để lưu`); return null; }
+            const c = loadContacts();
+            const key = partyKey(rec);
+            let item = c.parties.find(x => x.key === key);
+            if (!item) { item = { id: newId(), apts: [] }; c.parties.push(item); }
+            Object.assign(item, rec, { key, name, updatedAt: Date.now() });
+            if (!Array.isArray(item.apts)) item.apts = [];
+
+            const apt = normCode(fieldVal('aptCode'));
+            if (apt && !item.apts.includes(apt)) item.apts.push(apt);
+            if (party === 'A') {
+                const b = upsertBank(c);
+                if (b) item.bankId = b.id;
+            }
+            if (apt) {
+                const m = c.apts[apt] || {};
+                if (party === 'A') { m.partyId = item.id; if (item.bankId) m.bankId = item.bankId; }
+                else m.tenantId = item.id;
+                if (fieldVal('aptAddress')) m.address = fieldVal('aptAddress');
+                m.project = getProjectKey();
+                c.apts[apt] = m;
+            }
+            saveContacts(c);
+            if (!silent) showToast(`Đã lưu "${name}" vào danh bạ${apt ? ` (căn ${apt})` : ''}`);
+            return item;
+        }
+
+        function saveBank() {
+            const c = loadContacts();
+            const b = upsertBank(c);
+            if (!b) { showToast('Nhập số tài khoản trước khi lưu'); return; }
+            // Gắn tài khoản với Bên A hiện tại (nếu Bên A đã có trong danh bạ) và với mã căn
+            const a = c.parties.find(x => x.key === partyKey(readParty('A')));
+            if (a) a.bankId = b.id;
+            const apt = normCode(fieldVal('aptCode'));
+            if (apt) c.apts[apt] = Object.assign(c.apts[apt] || {}, { bankId: b.id });
+            saveContacts(c);
+            showToast(`Đã lưu tài khoản ${b.account}${a ? ` của ${a.name}` : ''}`);
+        }
+
+        // Tự ghi nhớ khi hoàn tất hợp đồng (xuất Word / lưu Drive)
+        function rememberCurrentContract() {
+            try {
+                saveParty('A', true);
+                saveParty('B', true);
+                const c = loadContacts();
+                if (upsertBank(c)) saveContacts(c);
+            } catch (e) { /* không chặn việc xuất file */ }
+        }
+
+        function applySavedParty(party, id, silent = false) {
+            const c = loadContacts();
+            const item = c.parties.find(x => x.id === id);
+            if (!item) return;
+            const p = party.toLowerCase();
+            isRestoring = true;
+            setPartyType(party, item.type || 'individual');
+            if ((item.type || 'individual') === 'company') {
+                COMP_FIELDS.forEach(f => setInputValue(`${p}_comp_${f}`, item.comp ? item.comp[f] || '' : ''));
+            } else {
+                IND_FIELDS.forEach(f => {
+                    const v = item.ind ? item.ind[f] : '';
+                    if (f === 'gender' && !v) return;
+                    setInputValue(`${p}_ind_${f}`, v || '');
+                });
+            }
+            if (p === 'b' && item.extra) Object.entries(item.extra).forEach(([k, v]) => { if (B_EXTRA_FIELDS.includes(k)) setInputValue(k, v); });
+            isRestoring = false;
+            let withBank = false;
+            if (party === 'A' && item.bankId) withBank = applySavedBank(item.bankId, true);
+            syncAll();
+            saveNow();
+            closePicker(party);
+            if (!silent) showToast(`Đã điền Bên ${party}: ${item.name}${withBank ? ' + tài khoản nhận tiền' : ''}`);
+        }
+
+        function applySavedBank(id, silent = false) {
+            const b = loadContacts().banks.find(x => x.id === id);
+            if (!b) return false;
+            setInputValue('bankHolder', b.holder || '');
+            setInputValue('bankAccount', b.account || '');
+            setInputValue('bankName', b.bank || '');
+            closePicker('Bank');
+            if (!silent) { syncAll(); saveNow(); showToast(`Đã điền tài khoản ${b.account}`); }
+            return true;
+        }
+
+        function deleteSaved(kind, id, pickerKey) {
+            const c = loadContacts();
+            const list = kind === 'bank' ? c.banks : c.parties;
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+            const label = kind === 'bank' ? `tài khoản ${item.account}` : `"${item.name}"`;
+            if (!confirm(`Xóa ${label} khỏi danh bạ đã lưu?`)) return;
+            if (kind === 'bank') c.banks = c.banks.filter(x => x.id !== id);
+            else c.parties = c.parties.filter(x => x.id !== id);
+            Object.values(c.apts).forEach(m => {
+                ['partyId', 'tenantId', 'bankId'].forEach(k => { if (m[k] === id) delete m[k]; });
+            });
+            saveContacts(c);
+            renderPicker(pickerKey);
+            document.getElementById(`cpSearch${pickerKey}`).focus();
+        }
+
+        // ----- Ô tìm kiếm -----
+        const pickerActive = {};
+        function pickerItems(key) {
+            const c = loadContacts();
+            const q = normText(fieldVal(`cpSearch${key}`));
+            const terms = q ? q.split(' ') : [];
+            const match = hay => terms.every(t => normText(hay).includes(t));
+            if (key === 'Bank') {
+                return c.banks
+                    .filter(b => match([b.holder, b.account, b.bank].join(' ')))
+                    .sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0))
+                    .map(b => ({ id: b.id, kind: 'bank', name: b.holder || b.account, sub: [b.account, b.bank].filter(Boolean).join(' · ') }));
+            }
+            return c.parties
+                .filter(x => match([x.name, x.ind && x.ind.id, x.ind && x.ind.phone, x.comp && x.comp.tax, x.comp && x.comp.phone, x.comp && x.comp.rep, (x.apts || []).join(' ')].join(' ')))
+                .sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0))
+                .map(x => {
+                    const isComp = x.type === 'company';
+                    const idNo = isComp ? (x.comp.tax && 'MST ' + x.comp.tax) : (x.ind.id && 'ID ' + x.ind.id);
+                    const phone = isComp ? x.comp.phone : x.ind.phone;
+                    const apts = (x.apts || []).length ? 'Căn ' + x.apts.slice(-3).join(', ') : '';
+                    return { id: x.id, kind: 'party', name: x.name, sub: [isComp ? 'Công ty' : 'Cá nhân', idNo, phone, apts].filter(Boolean).join(' · ') };
+                });
+        }
+
+        function renderPicker(key) {
+            const box = document.getElementById(`cpResults${key}`);
+            const all = key === 'Bank' ? loadContacts().banks : loadContacts().parties;
+            const items = pickerItems(key).slice(0, 12);
+            pickerActive[key] = 0;
+            if (!all.length) {
+                box.innerHTML = `<div class="cp-empty">Chưa có dữ liệu đã lưu. Nhập thông tin rồi bấm <b>Lưu</b>; hợp đồng xuất Word / lưu Drive cũng được tự ghi nhớ.</div>`;
+            } else if (!items.length) {
+                box.innerHTML = '<div class="cp-empty">Không tìm thấy kết quả phù hợp.</div>';
+            } else {
+                const pick = key === 'Bank' ? id => `applySavedBank('${id}')` : id => `applySavedParty('${key}', '${id}')`;
+                box.innerHTML = items.map((it, i) => `
+                    <div class="cp-item${i === 0 ? ' is-active' : ''}" data-id="${it.id}" onmousedown="event.preventDefault()" onclick="${pick(it.id)}">
+                        <div class="min-w-0">
+                            <div class="cp-name">${esc(it.name)}</div>
+                            <div class="cp-sub">${esc(it.sub)}</div>
+                        </div>
+                        <button type="button" class="cp-del" title="Xóa khỏi danh bạ" onclick="event.stopPropagation(); deleteSaved('${it.kind}', '${it.id}', '${key}')"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>`).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function pickerKey(e, key) {
+            const box = document.getElementById(`cpResults${key}`);
+            const rows = [...box.querySelectorAll('.cp-item')];
+            if (e.key === 'Escape') { closePicker(key); e.stopPropagation(); return; }
+            if (!rows.length) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = rows.length;
+                pickerActive[key] = ((pickerActive[key] || 0) + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+                rows.forEach((r, i) => r.classList.toggle('is-active', i === pickerActive[key]));
+                rows[pickerActive[key]].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                rows[pickerActive[key] || 0].click();
+            }
+        }
+        function closePicker(key) {
+            const box = document.getElementById(`cpResults${key}`);
+            if (box) box.classList.add('hidden');
+            const input = document.getElementById(`cpSearch${key}`);
+            if (input) { input.value = ''; input.blur(); }
+        }
+        function hidePickerSoon(key) {
+            setTimeout(() => { const box = document.getElementById(`cpResults${key}`); if (box) box.classList.add('hidden'); }, 150);
+        }
+
+        // ----- Mã căn → địa chỉ, dự án, số hợp đồng & dữ liệu đã lưu -----
+        let prevAptCode = null;
+        let lastAutoAptAddress = '';
+        let aptMemoryTimer = null;
+
+        function detectProject(code) {
+            const c = normCode(code);
+            if (/^(LP|L|C|P)\d/.test(c)) return 'vcp';
+            if (/^(GS|MS|BS|TV|S|B|M)\d/.test(c)) return 'vgp';
+            return null;
+        }
+        function getProjectKey() {
+            const sel = fieldVal('aptProject') || 'auto';
+            return sel === 'auto' ? detectProject(fieldVal('aptCode')) : sel;
+        }
+
+        function updateAptAddress(force = false, prevCode = null) {
+            const code = fieldVal('aptCode');
+            const proj = getProjectKey();
+            const hint = document.getElementById('aptProjectHint');
+            if (hint) {
+                const auto = (fieldVal('aptProject') || 'auto') === 'auto';
+                hint.innerHTML = !code ? ''
+                    : proj ? `${auto ? 'Tự nhận' : 'Đã chọn'}: <b>${esc(APT_PROJECTS[proj].label)}</b> — địa chỉ tự điền theo mã căn.`
+                    : 'Không nhận ra dự án từ mã căn này — chọn dự án ở ô bên trên để tự điền địa chỉ.';
+            }
+            if (!code || !proj) return;
+            const mem = loadContacts().apts[normCode(code)];
+            const addr = (!force && mem && mem.address && mem.project === proj) ? mem.address : `${code}, ${APT_PROJECTS[proj].address}`;
+            const cur = fieldVal('aptAddress');
+            const looksAuto = !cur || cur === lastAutoAptAddress
+                || (prevCode && normText(cur).startsWith(normText(prevCode)));
+            if (force || looksAuto) {
+                setInputValue('aptAddress', addr);
+                lastAutoAptAddress = addr;
+            }
+            if (document.getElementById('projectNameEn')) setInputValue('projectNameEn', APT_PROJECTS[proj].en);
+        }
+
+        function onAptCodeInput() {
+            const code = fieldVal('aptCode');
+            const prev = prevAptCode;
+            prevAptCode = code;
+            // Số hợp đồng có chứa mã căn cũ (VD: HĐT/L5.18.09/2026) → đổi theo mã mới
+            if (prev && code && prev !== code) {
+                const cn = document.getElementById('contractNumber').value;
+                if (cn.includes(prev)) setInputValue('contractNumber', cn.split(prev).join(code));
+            }
+            updateAptAddress(false, prev);
+            syncAll();
+            clearTimeout(aptMemoryTimer);
+            aptMemoryTimer = setTimeout(() => fillFromAptMemory(code), 700);
+        }
+
+        // Căn đã từng làm hợp đồng: tự điền bên cho thuê + tài khoản (và bên thuê với Gia hạn / Thanh lý)
+        function fillFromAptMemory(code) {
+            if (code !== fieldVal('aptCode')) return;
+            const c = loadContacts();
+            const mem = c.apts[normCode(code)];
+            if (!mem) return;
+            const done = [];
+            const a = mem.partyId && c.parties.find(x => x.id === mem.partyId);
+            if (a && partyKey(readParty('A')) !== a.key) { applySavedParty('A', a.id, true); done.push('bên cho thuê'); }
+            if (mem.bankId && c.banks.some(b => b.id === mem.bankId) && normCode(fieldVal('bankAccount')) !== normCode((c.banks.find(b => b.id === mem.bankId) || {}).account)) {
+                applySavedBank(mem.bankId, true); done.push('tài khoản nhận tiền');
+            }
+            const t = mem.tenantId && c.parties.find(x => x.id === mem.tenantId);
+            if (t && ['ext', 'liq'].includes(state.contractMode) && partyKey(readParty('B')) !== t.key) { applySavedParty('B', t.id, true); done.push('bên thuê'); }
+            if (done.length) {
+                syncAll();
+                saveNow();
+                showToast(`Căn ${normCode(code)}: đã tự điền ${done.join(', ')} đã lưu`);
+            }
+        }
+
+        function initContacts() {
+            prevAptCode = fieldVal('aptCode');
+            updateAptAddress(false, prevAptCode);
+            syncAll();
         }
 
         // ==========================================
@@ -3448,6 +3825,7 @@
 
         async function executeDownloadAndOpenDrive() {
             if (driveBusy) return;
+            rememberCurrentContract();
             const { blob, fileName, driveName } = buildWordDocument();
 
             // Chưa cài kết nối: tải về máy & mở thư mục Drive như trước
@@ -3634,6 +4012,7 @@
         }
 
         function exportToWord(silent = false) {
+            rememberCurrentContract();
             const { blob, fileName } = buildWordDocument();
             downloadBlob(blob, fileName);
             if (!silent) {
