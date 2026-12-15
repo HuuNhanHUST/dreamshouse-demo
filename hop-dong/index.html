@@ -3236,7 +3236,7 @@
 
         function getDriveConfig() {
             const c = storageGet(DRIVE_UPLOAD_KEY) || {};
-            return { url: String(c.url || '').trim(), code: String(c.code || '').trim() };
+            return { url: String(c.url || '').trim(), code: String(c.code || '').trim(), verified: !!c.verified };
         }
         function isValidScriptUrl(url) {
             return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?$/.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
@@ -3259,8 +3259,11 @@
             document.getElementById('driveScriptUrl').value = c.url;
             document.getElementById('driveAccessCode').value = c.code;
             const badge = document.getElementById('driveStatusBadge');
-            badge.textContent = configured ? 'Đã kết nối' : 'Chưa kết nối';
-            badge.className = `ml-auto text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${configured ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`;
+            const badgeState = !configured ? 'none' : (c.verified ? 'ok' : 'unverified');
+            badge.textContent = { none: 'Chưa kết nối', ok: 'Đã kết nối', unverified: 'Chưa kiểm tra' }[badgeState];
+            badge.className = 'ml-auto text-[10.5px] font-semibold px-2 py-0.5 rounded-full ' + {
+                none: 'bg-gray-200 text-gray-600', ok: 'bg-emerald-100 text-emerald-700', unverified: 'bg-amber-100 text-amber-800'
+            }[badgeState];
             document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
             document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Tải file & Mở Google Drive';
             document.getElementById('driveModeInfo').innerHTML = configured
@@ -3282,11 +3285,36 @@
             document.getElementById('saveDriveModal').classList.add('hidden');
         }
 
+        function normalizeAccessCode(raw) {
+            let code = String(raw || '').trim();
+            if (code.includes(':')) code = code.slice(code.lastIndexOf(':') + 1);
+            return code.replace(/\s+/g, '').toUpperCase();
+        }
+
         function saveDriveSettingsFromInputs() {
             const url = document.getElementById('driveScriptUrl').value.trim();
-            const code = document.getElementById('driveAccessCode').value.trim();
-            storageSet(DRIVE_UPLOAD_KEY, { url, code });
+            const code = normalizeAccessCode(document.getElementById('driveAccessCode').value);
+            const prev = getDriveConfig();
+            const verified = prev.verified && prev.url === url && prev.code === code;
+            storageSet(DRIVE_UPLOAD_KEY, { url, code, verified });
+            document.getElementById('driveAccessCode').value = code;
             return { url, code };
+        }
+
+        function setDriveVerified(verified) {
+            const c = getDriveConfig();
+            storageSet(DRIVE_UPLOAD_KEY, { url: c.url, code: c.code, verified });
+        }
+
+        // Giải thích dễ hiểu cho các lỗi thường gặp
+        function explainDriveError(message) {
+            if (/Sai mã truy cập/i.test(message)) {
+                return 'Sai mã truy cập. Script đã nhận được yêu cầu nhưng mã không khớp. Lấy đúng mã bằng cách: trong <strong>đúng dự án Apps Script đã triển khai link /exec này</strong>, chọn hàm <code>caiDat</code> → Chạy → xem dòng "MÃ TRUY CẬP" trong Nhật ký thực thi (10 ký tự).';
+            }
+            if (/caiDat/i.test(message)) {
+                return 'Script chưa có mã truy cập: mở dự án Apps Script, chọn hàm <code>caiDat</code> → Chạy, rồi nhập mã trong Nhật ký thực thi.';
+            }
+            return esc(message);
         }
 
         function clearDriveSettings() {
@@ -3329,11 +3357,13 @@
             setDriveSettingsStatus('info', '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra kết nối…');
             try {
                 const d = await callDriveScript({ action: 'ping' });
+                setDriveVerified(true);
                 setDriveSettingsStatus('ok', `<i class="fa-solid fa-circle-check"></i> Kết nối thành công tới thư mục <strong>${esc(d.folder || '')}</strong>.`);
-                refreshDriveModalUI();
             } catch (e) {
-                setDriveSettingsStatus('err', `<i class="fa-solid fa-triangle-exclamation"></i> ${esc(e.message)}`);
+                setDriveVerified(false);
+                setDriveSettingsStatus('err', `<i class="fa-solid fa-triangle-exclamation"></i> ${explainDriveError(e.message)}`);
             }
+            refreshDriveModalUI();
         }
 
         function blobToBase64(blob) {
@@ -3400,6 +3430,7 @@
                     content,
                     sale: document.getElementById('saleName').value.trim()
                 });
+                setDriveVerified(true);
                 bumpFileOrderNumber();
                 showDriveResult('ok', `<div class="font-semibold mb-1"><i class="fa-solid fa-circle-check"></i> Đã lưu lên Google Drive</div>
                     <div class="break-all mb-1.5">${esc(d.name || driveName)}</div>
@@ -3410,10 +3441,11 @@
                     <div class="text-[11px] mt-1.5 opacity-80">STT đã tăng lên ${esc(document.getElementById('fileOrderNum').value)} cho hợp đồng tiếp theo.</div>`);
                 showToast('Đã lưu hợp đồng lên Google Drive!');
             } catch (e) {
+                if (/Sai mã|caiDat/i.test(e.message)) setDriveVerified(false);
                 if (!alsoDownload) downloadBlob(blob, fileName);
                 copyGeneratedFileName(true);
                 showDriveResult('err', `<div class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa lưu được lên Drive</div>
-                    <div class="mb-1.5">${esc(e.message)}</div>
+                    <div class="mb-1.5">${explainDriveError(e.message)}</div>
                     <div>File đã được tải về máy và tên file đã được sao chép — bạn có thể <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener noreferrer" class="font-semibold underline">mở thư mục Drive</a> và kéo file vào. STT chưa thay đổi.</div>`);
             } finally {
                 driveBusy = false;
