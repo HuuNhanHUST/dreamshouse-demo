@@ -1008,40 +1008,64 @@
 
     <!-- MODAL HOÀN TẤT, TỰ ĐẶT TÊN & LƯU VÀO THƯ MỤC GOOGLE DRIVE -->
     <div id="saveDriveModal" class="no-print fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-                <div class="flex items-center gap-2.5 text-emerald-700">
-                    <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-base">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
                         <i class="fa-brands fa-google-drive"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-gray-900">Hoàn tất & Lưu trữ Hợp đồng</h3>
-                        <p class="text-[11px] text-gray-500">Tự động đặt tên chuẩn & chuyển tới thư mục Drive</p>
+                        <h3 class="font-bold text-sm text-gray-900">Hoàn tất & Lưu lên Google Drive</h3>
+                        <p class="text-[11px] text-gray-500">Đặt tên chuẩn & lưu vào thư mục hợp đồng của công ty</p>
                     </div>
                 </div>
-                <button onclick="closeSaveDriveModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <button onclick="closeSaveDriveModal()" aria-label="Đóng" class="w-8 h-8 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 text-sm">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+            <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-emerald-800">Tên file theo cú pháp chuẩn:</span>
-                    <button type="button" onclick="copyGeneratedFileName()" class="px-2 py-0.5 bg-white border border-emerald-300 rounded text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
+                    <span class="text-[11px] font-bold text-orange-800">Tên file theo cú pháp chuẩn:</span>
+                    <button type="button" onclick="copyGeneratedFileName()" class="px-2 py-0.5 bg-white border border-orange-200 rounded text-[11px] font-semibold text-orange-700 hover:bg-orange-100">
                         <i class="fa-regular fa-copy"></i> Copy
                     </button>
                 </div>
-                <div id="modalFileNameDisplay" class="text-xs font-bold text-gray-900 bg-white p-2 rounded border border-emerald-200 select-all break-all"></div>
-                <p class="text-[11px] text-emerald-700 pt-1">
-                    <i class="fa-solid fa-circle-info"></i> Khi bấm <strong>"Tải file & Mở Google Drive"</strong>, hệ thống sẽ tự tải bản Word đúng tên này về máy, sao chép tên vào bộ nhớ tạm, tăng STT lên +1 cho hợp đồng tiếp theo và mở sẵn thư mục Drive của bạn.
-                </p>
+                <div id="modalFileNameDisplay" class="text-xs font-bold text-gray-900 bg-white p-2 rounded border border-orange-200 select-all break-all"></div>
+                <p id="driveModeInfo" class="text-[11.5px] text-gray-600 pt-1 leading-relaxed"></p>
             </div>
 
+            <label id="wrapDriveAlsoDownload" class="hidden flex items-center gap-2 text-[12px] text-gray-700 cursor-pointer">
+                <input type="checkbox" id="driveAlsoDownload" checked class="rounded" style="accent-color: #7D2A14;">
+                Đồng thời tải một bản sao về máy
+            </label>
+
+            <!-- Kết quả lưu -->
+            <div id="driveResult" class="hidden rounded-xl border p-3 text-[12px] leading-relaxed"></div>
+
+            <!-- Cài đặt kết nối tự tải lên Drive (lưu riêng trên trình duyệt này) -->
+            <details id="driveSettings" class="rounded-xl border border-gray-200 bg-gray-50/60">
+                <summary class="px-3 py-2 text-[12px] font-semibold text-gray-700 cursor-pointer select-none flex items-center gap-1.5">
+                    <i class="fa-solid fa-plug text-gray-400"></i> Cài đặt kết nối tự tải lên Drive
+                    <span id="driveStatusBadge" class="ml-auto text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">Chưa kết nối</span>
+                </summary>
+                <div class="px-3 pb-3 pt-1 space-y-2">
+                    <p class="text-[11px] text-gray-500 leading-relaxed">Nhập <strong>đường link ứng dụng web</strong> (Apps Script, kết thúc bằng <code>/exec</code>) và <strong>mã truy cập</strong> do quản lý cung cấp. Thông tin chỉ lưu trên trình duyệt này, không công khai trên trang.</p>
+                    <input type="url" id="driveScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md bg-white outline-none focus:border-orange-600">
+                    <input type="password" id="driveAccessCode" placeholder="Mã truy cập" autocomplete="off" spellcheck="false" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md bg-white outline-none focus:border-orange-600">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="testDriveConnection()" class="tb-btn"><i class="fa-solid fa-link"></i> Lưu & kiểm tra kết nối</button>
+                        <button type="button" onclick="clearDriveSettings()" class="tb-btn quiet"><i class="fa-solid fa-trash-can"></i> Xóa</button>
+                    </div>
+                    <div id="driveSettingsStatus" class="text-[11.5px] leading-relaxed"></div>
+                </div>
+            </details>
+
             <div class="flex flex-col sm:flex-row justify-end gap-2 pt-1">
-                <button onclick="closeSaveDriveModal()" class="px-3.5 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">Đóng</button>
-                <button onclick="executeDownloadAndOpenDrive()" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 shadow">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span>Tải file & Mở Google Drive</span>
+                <button onclick="closeSaveDriveModal()" class="tb-btn quiet">Đóng</button>
+                <button id="btnDriveSave" onclick="executeDownloadAndOpenDrive()" class="tb-btn primary">
+                    <i id="btnDriveSaveIcon" class="fa-solid fa-cloud-arrow-up"></i>
+                    <span id="btnDriveSaveText">Tải file & Mở Google Drive</span>
                 </button>
             </div>
         </div>
@@ -3204,20 +3228,124 @@
             }
         }
 
+        // ==========================================
+        // 9. TỰ TẢI HỢP ĐỒNG LÊN GOOGLE DRIVE QUA APPS SCRIPT
+        // ==========================================
+        const DRIVE_UPLOAD_KEY = 'dreamshouse_drive_upload_v1'; // lưu riêng, không bị xóa khi Khôi phục gốc
+        let driveBusy = false;
+
+        function getDriveConfig() {
+            const c = storageGet(DRIVE_UPLOAD_KEY) || {};
+            return { url: String(c.url || '').trim(), code: String(c.code || '').trim() };
+        }
+        function isValidScriptUrl(url) {
+            return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?$/.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
+        }
+        function isDriveConfigured() {
+            const c = getDriveConfig();
+            return isValidScriptUrl(c.url) && !!c.code;
+        }
+
+        function setDriveSettingsStatus(type, html) {
+            const el = document.getElementById('driveSettingsStatus');
+            const color = { ok: 'text-emerald-700', err: 'text-red-600', info: 'text-gray-500' }[type] || 'text-gray-500';
+            el.className = `text-[11.5px] leading-relaxed ${color}`;
+            el.innerHTML = html;
+        }
+
+        function refreshDriveModalUI() {
+            const configured = isDriveConfigured();
+            const c = getDriveConfig();
+            document.getElementById('driveScriptUrl').value = c.url;
+            document.getElementById('driveAccessCode').value = c.code;
+            const badge = document.getElementById('driveStatusBadge');
+            badge.textContent = configured ? 'Đã kết nối' : 'Chưa kết nối';
+            badge.className = `ml-auto text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${configured ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`;
+            document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
+            document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Tải file & Mở Google Drive';
+            document.getElementById('driveModeInfo').innerHTML = configured
+                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này, rồi STT tự tăng +1 cho hợp đồng tiếp theo.'
+                : '<i class="fa-solid fa-circle-info"></i> Chưa cài kết nối tự tải lên, nên hệ thống sẽ tải file Word về máy, sao chép tên file, tăng STT +1 và mở thư mục Drive để bạn kéo file vào. Mở <strong>"Cài đặt kết nối"</strong> bên dưới để lưu thẳng lên Drive.';
+        }
+
         function openSaveDriveModal() {
             updateGeneratedFileName();
+            document.getElementById('driveResult').classList.add('hidden');
+            setDriveSettingsStatus('info', '');
+            refreshDriveModalUI();
+            if (!isDriveConfigured() && getDriveConfig().url) document.getElementById('driveSettings').open = true;
             document.getElementById('saveDriveModal').classList.remove('hidden');
         }
 
         function closeSaveDriveModal() {
+            if (driveBusy) return; // đang tải lên thì không đóng
             document.getElementById('saveDriveModal').classList.add('hidden');
         }
 
-        function executeDownloadAndOpenDrive() {
-            copyGeneratedFileName(true);
-            exportToWord(true);
+        function saveDriveSettingsFromInputs() {
+            const url = document.getElementById('driveScriptUrl').value.trim();
+            const code = document.getElementById('driveAccessCode').value.trim();
+            storageSet(DRIVE_UPLOAD_KEY, { url, code });
+            return { url, code };
+        }
 
-            // Tự động tăng STT lên +1 cho lần tạo hợp đồng kế tiếp
+        function clearDriveSettings() {
+            try { localStorage.removeItem(DRIVE_UPLOAD_KEY); } catch (e) {}
+            refreshDriveModalUI();
+            setDriveSettingsStatus('info', 'Đã xóa cài đặt kết nối trên trình duyệt này.');
+        }
+
+        // Gửi yêu cầu tới Apps Script. Dùng text/plain để tránh lỗi CORS (không cần preflight).
+        async function callDriveScript(payload) {
+            const c = getDriveConfig();
+            let res;
+            try {
+                res = await fetch(c.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ ...payload, token: c.code }),
+                    redirect: 'follow'
+                });
+            } catch (e) {
+                throw new Error('Không kết nối được tới Apps Script. Kiểm tra mạng, đường link /exec và mục "Người có quyền truy cập" phải là "Bất kỳ ai".');
+            }
+            const text = await res.text();
+            let data;
+            try { data = JSON.parse(text); } catch (e) {
+                throw new Error('Apps Script trả về dữ liệu không hợp lệ. Hãy triển khai lại dạng "Ứng dụng web", quyền truy cập "Bất kỳ ai".');
+            }
+            if (!data.ok) throw new Error(data.error || 'Apps Script báo lỗi không xác định.');
+            return data;
+        }
+
+        async function testDriveConnection() {
+            const { url, code } = saveDriveSettingsFromInputs();
+            refreshDriveModalUI();
+            if (!isValidScriptUrl(url)) {
+                setDriveSettingsStatus('err', 'Đường link chưa đúng. Link đúng có dạng <code>https://script.google.com/macros/s/…/exec</code>');
+                return;
+            }
+            if (!code) { setDriveSettingsStatus('err', 'Chưa nhập mã truy cập.'); return; }
+            setDriveSettingsStatus('info', '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra kết nối…');
+            try {
+                const d = await callDriveScript({ action: 'ping' });
+                setDriveSettingsStatus('ok', `<i class="fa-solid fa-circle-check"></i> Kết nối thành công tới thư mục <strong>${esc(d.folder || '')}</strong>.`);
+                refreshDriveModalUI();
+            } catch (e) {
+                setDriveSettingsStatus('err', `<i class="fa-solid fa-triangle-exclamation"></i> ${esc(e.message)}`);
+            }
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function bumpFileOrderNumber() {
             const sttInput = document.getElementById('fileOrderNum');
             if (sttInput) {
                 const currentVal = parseInt(sttInput.value, 10) || 1;
@@ -3225,10 +3353,72 @@
                 updateGeneratedFileName();
                 saveNow();
             }
+        }
 
-            closeSaveDriveModal();
-            window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
-            showToast('Đã tải file đúng cú pháp & mở thư mục Google Drive!');
+        function setDriveButtonBusy(busy) {
+            const btn = document.getElementById('btnDriveSave');
+            const icon = document.getElementById('btnDriveSaveIcon');
+            btn.disabled = busy;
+            btn.style.opacity = busy ? '.7' : '';
+            icon.className = busy ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-up';
+            if (busy) document.getElementById('btnDriveSaveText').textContent = 'Đang lưu lên Drive…';
+            else refreshDriveModalUI();
+        }
+
+        function showDriveResult(type, html) {
+            const box = document.getElementById('driveResult');
+            box.className = `rounded-xl border p-3 text-[12px] leading-relaxed ${type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`;
+            box.innerHTML = html;
+        }
+
+        async function executeDownloadAndOpenDrive() {
+            if (driveBusy) return;
+            const { blob, fileName, driveName } = buildWordDocument();
+
+            // Chưa cài kết nối: tải về máy & mở thư mục Drive như trước
+            if (!isDriveConfigured()) {
+                copyGeneratedFileName(true);
+                downloadBlob(blob, fileName);
+                bumpFileOrderNumber();
+                closeSaveDriveModal();
+                window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
+                showToast('Đã tải file đúng cú pháp & mở thư mục Google Drive!');
+                return;
+            }
+
+            const alsoDownload = document.getElementById('driveAlsoDownload').checked;
+            if (alsoDownload) downloadBlob(blob, fileName);
+
+            driveBusy = true;
+            setDriveButtonBusy(true);
+            document.getElementById('driveResult').classList.add('hidden');
+            try {
+                const content = await blobToBase64(blob);
+                const d = await callDriveScript({
+                    fileName: driveName,
+                    mimeType: 'application/msword',
+                    content,
+                    sale: document.getElementById('saleName').value.trim()
+                });
+                bumpFileOrderNumber();
+                showDriveResult('ok', `<div class="font-semibold mb-1"><i class="fa-solid fa-circle-check"></i> Đã lưu lên Google Drive</div>
+                    <div class="break-all mb-1.5">${esc(d.name || driveName)}</div>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="${esc(d.url || '#')}" target="_blank" rel="noopener noreferrer" class="font-semibold underline">Mở file</a>
+                        <a href="${esc(d.folderUrl || DRIVE_FOLDER_URL)}" target="_blank" rel="noopener noreferrer" class="font-semibold underline">Mở thư mục</a>
+                    </div>
+                    <div class="text-[11px] mt-1.5 opacity-80">STT đã tăng lên ${esc(document.getElementById('fileOrderNum').value)} cho hợp đồng tiếp theo.</div>`);
+                showToast('Đã lưu hợp đồng lên Google Drive!');
+            } catch (e) {
+                if (!alsoDownload) downloadBlob(blob, fileName);
+                copyGeneratedFileName(true);
+                showDriveResult('err', `<div class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa lưu được lên Drive</div>
+                    <div class="mb-1.5">${esc(e.message)}</div>
+                    <div>File đã được tải về máy và tên file đã được sao chép — bạn có thể <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener noreferrer" class="font-semibold underline">mở thư mục Drive</a> và kéo file vào. STT chưa thay đổi.</div>`);
+            } finally {
+                driveBusy = false;
+                setDriveButtonBusy(false);
+            }
         }
 
         function toggleDirectEdit() {
@@ -3316,10 +3506,12 @@
             return clone.innerHTML;
         }
 
-        function exportToWord(silent = false) {
+        // Tạo file Word (.doc) từ bản xem trước. fileName: tên an toàn cho ổ cứng; driveName: đúng tên chuẩn (giữ dấu "/")
+        function buildWordDocument() {
             const docContent = buildWordBodyHTML();
             const mode = state.contractMode;
             const fileName = `${buildStandardFileName(true)}.doc`;
+            const driveName = `${buildStandardFileName(false)}.doc`;
             const fontSize = mode === 'bi' ? '11pt' : '12pt';
 
             const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -3342,7 +3534,11 @@
 <body><div class="WordSection1">${docContent}</div></body>
 </html>`;
 
-            const blob = new Blob(['﻿', html], { type: 'application/msword' });
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            return { blob, fileName, driveName };
+        }
+
+        function downloadBlob(blob, fileName) {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -3351,6 +3547,11 @@
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function exportToWord(silent = false) {
+            const { blob, fileName } = buildWordDocument();
+            downloadBlob(blob, fileName);
             if (!silent) {
                 showToast(`Đang tải file: ${fileName}`);
             }
