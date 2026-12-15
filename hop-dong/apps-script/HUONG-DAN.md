@@ -29,6 +29,21 @@ Làm **một lần**, bằng tài khoản Google có quyền ghi vào thư mục
 
 Từ đó nút đổi thành **Lưu thẳng lên Google Drive**: file Word được lưu ngay vào thư mục với đúng tên chuẩn, STT tự tăng.
 
+## STT dùng chung cho mọi máy
+
+Khi đã kết nối, ô **STT** trên trang bị khóa và hiện "STT chung (tự lấy từ Drive)". Số do script cấp lúc lưu, có khóa chống trùng: hai máy lưu cùng lúc vẫn nhận hai số khác nhau. Lần đầu, script tự lấy **số lớn nhất ở đầu tên các file trong thư mục + 1**.
+
+Các hàm quản lý (chọn hàm → **Chạy**, xem kết quả trong Nhật ký thực thi):
+
+- `dongBoSTT`: tính lại STT theo các file đang có trong thư mục. Dùng sau khi xóa, đổi tên hoặc kéo thả file bằng tay.
+- `datSTTTiepTheo`: đặt STT tiếp theo bằng tay. Sửa số `SO_TIEP_THEO` trong hàm rồi chạy.
+
+### Đã cài bản cũ? Cập nhật lên STT dùng chung
+
+1. Mở dự án Apps Script → thay toàn bộ `Code.gs` bằng file mới → **Lưu**.
+2. **Triển khai** → **Quản lý triển khai** → bút chì → Phiên bản: **Phiên bản mới** → **Triển khai**. Link `/exec` và mã truy cập giữ nguyên.
+3. Trên trang hợp đồng, mở **Cài đặt kết nối** → **Lưu & kiểm tra kết nối**. Thấy "STT chung tiếp theo: …" là xong.
+
 ## Lưu ý
 
 - Ai có **cả** URL lẫn mã truy cập đều gửi được file vào thư mục. Khi cần chặn (ví dụ nhân viên nghỉ việc): chạy hàm **`doiMaTruyCap`**, xem mã mới trong Nhật ký thực thi rồi báo lại cho nhân viên.

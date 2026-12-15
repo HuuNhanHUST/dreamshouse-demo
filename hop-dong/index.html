@@ -471,7 +471,7 @@
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div>
-                                <label class="block text-[11px] font-medium text-gray-700 mb-0.5">Số thứ tự (STT)</label>
+                                <label id="lblFileOrderNum" class="block text-[11px] font-medium text-gray-700 mb-0.5">Số thứ tự (STT)</label>
                                 <input type="number" id="fileOrderNum" value="1" min="1" oninput="updateGeneratedFileName()" class="w-full px-2 py-1 text-xs font-bold text-center border border-emerald-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
                             </div>
                             <div class="col-span-2">
@@ -1446,6 +1446,12 @@
             fitPreviewToScreen();
 
             if (hadSaved) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
+
+            // Đã kết nối Drive: khóa ô STT và lấy số mới nhất từ bộ đếm chung
+            if (isDriveConfigured() && getDriveConfig().verified) {
+                applySharedStt(null);
+                refreshSharedStt();
+            }
         }
 
         // Thu nhỏ trang A4 vừa màn hình điện thoại (không ảnh hưởng bản in)
@@ -3164,6 +3170,11 @@
 
         function buildStandardFileName(sanitizeForOS = false) {
             const stt = (document.getElementById('fileOrderNum')?.value || '1').trim();
+            return `${stt}. ${buildFileNameRest(sanitizeForOS)}`;
+        }
+
+        // Phần tên file sau "STT. " (dùng khi STT do bộ đếm chung trên Drive cấp)
+        function buildFileNameRest(sanitizeForOS = false) {
             let contractNo = (document.getElementById('contractNumber')?.value || 'HĐT').trim();
             const sale = (document.getElementById('saleName')?.value || 'Sale').trim();
             let apt = (document.getElementById('aptCode')?.value || '').trim();
@@ -3191,7 +3202,7 @@
                 endDate = endDate.replace(/[\/\\:*?"<>|]/g, '-');
             }
 
-            return `${stt}. ${contractNo}_${sale}_${apt} (${startDate} - ${endDate})`;
+            return `${contractNo}_${sale}_${apt} (${startDate} - ${endDate})`;
         }
 
         function updateGeneratedFileName() {
@@ -3267,7 +3278,7 @@
             document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
             document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Tải file & Mở Google Drive';
             document.getElementById('driveModeInfo').innerHTML = configured
-                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này, rồi STT tự tăng +1 cho hợp đồng tiếp theo.'
+                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này. STT do bộ đếm chung cấp nên mọi máy không bao giờ trùng số (nếu máy khác vừa lưu trước, file sẽ nhận số kế tiếp).'
                 : '<i class="fa-solid fa-circle-info"></i> Chưa cài kết nối tự tải lên, nên hệ thống sẽ tải file Word về máy, sao chép tên file, tăng STT +1 và mở thư mục Drive để bạn kéo file vào. Mở <strong>"Cài đặt kết nối"</strong> bên dưới để lưu thẳng lên Drive.';
         }
 
@@ -3278,6 +3289,7 @@
             refreshDriveModalUI();
             if (!isDriveConfigured() && getDriveConfig().url) document.getElementById('driveSettings').open = true;
             document.getElementById('saveDriveModal').classList.remove('hidden');
+            refreshSharedStt();
         }
 
         function closeSaveDriveModal() {
@@ -3319,6 +3331,7 @@
 
         function clearDriveSettings() {
             try { localStorage.removeItem(DRIVE_UPLOAD_KEY); } catch (e) {}
+            releaseSharedStt();
             refreshDriveModalUI();
             setDriveSettingsStatus('info', 'Đã xóa cài đặt kết nối trên trình duyệt này.');
         }
@@ -3358,9 +3371,12 @@
             try {
                 const d = await callDriveScript({ action: 'ping' });
                 setDriveVerified(true);
-                setDriveSettingsStatus('ok', `<i class="fa-solid fa-circle-check"></i> Kết nối thành công tới thư mục <strong>${esc(d.folder || '')}</strong>.`);
+                if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt); else releaseSharedStt();
+                setDriveSettingsStatus('ok', `<i class="fa-solid fa-circle-check"></i> Kết nối thành công tới thư mục <strong>${esc(d.folder || '')}</strong>.`
+                    + (d.sharedStt ? ` STT chung tiếp theo: <strong>${esc(d.nextStt)}</strong>.` : ' <br><span class="text-amber-700">Script đang là bản cũ (STT riêng từng máy) — dán Code.gs mới và triển khai Phiên bản mới để dùng STT chung.</span>'));
             } catch (e) {
                 setDriveVerified(false);
+                releaseSharedStt();
                 setDriveSettingsStatus('err', `<i class="fa-solid fa-triangle-exclamation"></i> ${explainDriveError(e.message)}`);
             }
             refreshDriveModalUI();
@@ -3373,6 +3389,35 @@
                 reader.onerror = () => reject(reader.error);
                 reader.readAsDataURL(blob);
             });
+        }
+
+        // STT dùng chung: lấy từ bộ đếm trên Apps Script, khóa ô nhập để các máy không lệch số
+        function applySharedStt(nextStt) {
+            const input = document.getElementById('fileOrderNum');
+            const label = document.getElementById('lblFileOrderNum');
+            if (nextStt) input.value = nextStt;
+            input.readOnly = true;
+            input.title = 'STT dùng chung cho mọi máy, tự lấy từ Google Drive khi lưu';
+            label.innerHTML = 'STT chung <span class="text-emerald-700 font-semibold">(tự lấy từ Drive)</span>';
+            updateGeneratedFileName();
+            saveNow();
+        }
+        function releaseSharedStt() {
+            const input = document.getElementById('fileOrderNum');
+            input.readOnly = false;
+            input.title = '';
+            document.getElementById('lblFileOrderNum').textContent = 'Số thứ tự (STT)';
+        }
+        // Hỏi bộ đếm chung (chạy nền, lỗi thì bỏ qua)
+        async function refreshSharedStt() {
+            if (!isDriveConfigured()) return;
+            try {
+                const d = await callDriveScript({ action: 'ping' });
+                setDriveVerified(true);
+                if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
+                else releaseSharedStt();
+                if (!document.getElementById('saveDriveModal').classList.contains('hidden')) refreshDriveModalUI();
+            } catch (e) { /* mất mạng: giữ nguyên STT đang có */ }
         }
 
         function bumpFileOrderNumber() {
@@ -3417,7 +3462,6 @@
             }
 
             const alsoDownload = document.getElementById('driveAlsoDownload').checked;
-            if (alsoDownload) downloadBlob(blob, fileName);
 
             driveBusy = true;
             setDriveButtonBusy(true);
@@ -3426,12 +3470,20 @@
                 const content = await blobToBase64(blob);
                 const d = await callDriveScript({
                     fileName: driveName,
+                    nameRest: `${buildFileNameRest(false)}.doc`,
                     mimeType: 'application/msword',
                     content,
                     sale: document.getElementById('saleName').value.trim()
                 });
                 setDriveVerified(true);
-                bumpFileOrderNumber();
+                if (d.sharedStt) {
+                    applySharedStt(d.nextStt);
+                    if (alsoDownload) downloadBlob(blob, `${d.stt}. ${buildFileNameRest(true)}.doc`);
+                } else {
+                    releaseSharedStt();
+                    if (alsoDownload) downloadBlob(blob, fileName);
+                    bumpFileOrderNumber();
+                }
                 showDriveResult('ok', `<div class="font-semibold mb-1"><i class="fa-solid fa-circle-check"></i> Đã lưu lên Google Drive</div>
                     <div class="break-all mb-1.5">${esc(d.name || driveName)}</div>
                     <div class="flex flex-wrap gap-3">
@@ -3442,7 +3494,7 @@
                 showToast('Đã lưu hợp đồng lên Google Drive!');
             } catch (e) {
                 if (/Sai mã|caiDat/i.test(e.message)) setDriveVerified(false);
-                if (!alsoDownload) downloadBlob(blob, fileName);
+                downloadBlob(blob, fileName);
                 copyGeneratedFileName(true);
                 showDriveResult('err', `<div class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa lưu được lên Drive</div>
                     <div class="mb-1.5">${explainDriveError(e.message)}</div>
