@@ -38,11 +38,19 @@ Các hàm quản lý (chọn hàm → **Chạy**, xem kết quả trong Nhật k
 - `dongBoSTT`: tính lại STT theo các file đang có trong thư mục. Dùng sau khi xóa, đổi tên hoặc kéo thả file bằng tay.
 - `datSTTTiepTheo`: đặt STT tiếp theo bằng tay. Sửa số `SO_TIEP_THEO` trong hàm rồi chạy.
 
-### Đã cài bản cũ? Cập nhật lên STT dùng chung
+## Danh bạ dùng chung cho mọi máy
+
+Bên cho thuê, bên thuê, tài khoản nhận tiền và địa chỉ từng căn đã lưu được đồng bộ qua script, nên mọi máy đã kết nối Drive dùng chung một danh sách. Thông tin này nằm trong một file `Dream's House - danh ba hop dong (khong xoa).json` ở thư mục gốc **Drive của tài khoản đã triển khai script**. Đừng xóa hay đổi nội dung file này. Lỡ xóa thì script tự tạo file mới (trống), các máy sẽ gửi lại dữ liệu chúng đang có.
+
+- Hai máy cùng sửa một người: bản sửa sau cùng được giữ.
+- Xóa trên một máy: các máy khác cũng xóa ở lần đồng bộ sau.
+- Ô tìm kiếm hiện dòng trạng thái: "Dùng chung mọi máy · đồng bộ lúc …" là đang hoạt động.
+
+### Đã cài bản cũ? Cập nhật lên bản mới nhất (STT chung + danh bạ chung)
 
 1. Mở dự án Apps Script → thay toàn bộ `Code.gs` bằng file mới → **Lưu**.
 2. **Triển khai** → **Quản lý triển khai** → bút chì → Phiên bản: **Phiên bản mới** → **Triển khai**. Link `/exec` và mã truy cập giữ nguyên.
-3. Trên trang hợp đồng, mở **Cài đặt kết nối** → **Lưu & kiểm tra kết nối**. Thấy "STT chung tiếp theo: …" là xong.
+3. Trên trang hợp đồng, mở **Cài đặt kết nối** → **Lưu & kiểm tra kết nối**. Thấy "STT chung tiếp theo: …" là xong; mở ô tìm bên cho thuê thấy dòng "Dùng chung mọi máy" là danh bạ đã đồng bộ.
 
 ## Lưu ý
 

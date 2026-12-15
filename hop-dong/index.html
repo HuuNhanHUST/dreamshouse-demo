@@ -336,6 +336,8 @@
         .cp-del:hover { background: #fdecea; color: #c0392b; }
         .cp-empty { padding: 10px; font-size: 11px; color: #85786d; text-align: center; }
         .cp-hint { font-size: 10.5px; color: #85786d; margin-top: 3px; }
+        .cp-sync { margin: 4px -4px -4px; padding: 6px 10px; border-top: 1px solid #efe9e2; font-size: 10.5px; color: #85786d; background: #faf8f5; border-radius: 0 0 10px 10px; }
+        .cp-sync i { margin-right: 4px; }
         .cp-hint b { color: #5F220F; }
     </style>
 </head>
@@ -1888,7 +1890,8 @@
 
         // ==========================================
         // DANH BẠ ĐÃ LƯU: BÊN CHO THUÊ / BÊN THUÊ / TÀI KHOẢN / CĂN HỘ
-        // Lưu trên trình duyệt này; không bị xóa khi "Khôi phục gốc".
+        // Lưu trên trình duyệt; khi đã kết nối Drive thì đồng bộ chung cho mọi máy.
+        // Không bị xóa khi "Khôi phục gốc".
         // ==========================================
         const CONTACTS_KEY = 'dreamshouse_contacts_v1';
         const IND_FIELDS = ['name', 'gender', 'dob', 'id', 'idDate', 'idPlace', 'nationality', 'phone', 'address'];
@@ -1899,21 +1902,60 @@
             vgp: { label: 'Vinhomes Grand Park (Q9)', en: 'Vinhomes Grand Park', address: 'Dự án khu dân cư và công viên Phước Thiện, số 88 đường Phước Thiện, KP 29, Phường Long Bình, Thành phố Hồ Chí Minh' }
         };
 
-        function loadContacts() {
-            const c = storageGet(CONTACTS_KEY) || {};
-            return {
-                parties: Array.isArray(c.parties) ? c.parties : [],
-                banks: Array.isArray(c.banks) ? c.banks : [],
-                apts: c.apts && typeof c.apts === 'object' ? c.apts : {}
-            };
-        }
-        function saveContacts(c) { storageSet(CONTACTS_KEY, c); }
         function normText(v) {
             return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
         }
         function normCode(v) { return String(v || '').toUpperCase().replace(/\s+/g, ''); }
-        function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
         function fieldVal(id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+        function bankIdOf(account) { return 'b:' + normCode(account); }
+        function alive(x) { return x && !x.deleted; }
+
+        // Mã định danh cố định (theo CCCD/MST hoặc tên; theo số tài khoản) để mọi máy gộp đúng 1 người / 1 tài khoản
+        function loadContacts() {
+            const c = storageGet(CONTACTS_KEY) || {};
+            const data = {
+                parties: Array.isArray(c.parties) ? c.parties : [],
+                banks: Array.isArray(c.banks) ? c.banks : [],
+                apts: c.apts && typeof c.apts === 'object' ? c.apts : {}
+            };
+            // Chuyển dữ liệu bản cũ (mã ngẫu nhiên) sang mã cố định
+            const remap = {};
+            data.parties.forEach(x => { if (x.key && x.id !== x.key) { remap[x.id] = x.key; x.id = x.key; } });
+            data.banks.forEach(b => { if (b.account && !b.deleted && b.id !== bankIdOf(b.account)) { remap[b.id] = bankIdOf(b.account); b.id = bankIdOf(b.account); } });
+            if (Object.keys(remap).length) {
+                data.parties.forEach(x => { if (remap[x.bankId]) x.bankId = remap[x.bankId]; });
+                Object.values(data.apts).forEach(m => ['partyId', 'tenantId', 'bankId'].forEach(k => { if (remap[m[k]]) m[k] = remap[m[k]]; }));
+                storageSet(CONTACTS_KEY, data);
+            }
+            return data;
+        }
+        function saveContacts(c) {
+            storageSet(CONTACTS_KEY, c);
+            scheduleContactsSync();
+        }
+
+        // Gộp 2 bản danh bạ (giống hàm mergeContacts_ trong Apps Script)
+        function mergeContacts(a, b) {
+            a = a || {}; b = b || {};
+            const byId = (x, y) => {
+                const m = {};
+                [...(x || []), ...(y || [])].forEach(r => {
+                    if (!r || !r.id) return;
+                    const cur = m[r.id];
+                    if (!cur) { m[r.id] = r; return; }
+                    const win = (r.updatedAt || 0) > (cur.updatedAt || 0) ? r : cur;
+                    const lose = win === r ? cur : r;
+                    if (!win.deleted && !lose.deleted && Array.isArray(lose.apts)) win.apts = [...new Set([...(win.apts || []), ...lose.apts])];
+                    m[r.id] = win;
+                });
+                return Object.values(m);
+            };
+            const apts = {};
+            [a.apts || {}, b.apts || {}].forEach(src => Object.entries(src).forEach(([k, r]) => {
+                if (!apts[k] || (r.updatedAt || 0) > (apts[k].updatedAt || 0)) apts[k] = r;
+            }));
+            return { parties: byId(a.parties, b.parties), banks: byId(a.banks, b.banks), apts };
+        }
 
         function readParty(party) {
             const p = party.toLowerCase();
@@ -1935,15 +1977,21 @@
                 : 'i:' + (normCode(rec.ind.id) || normText(rec.ind.name));
         }
         function isPlaceholder(v) { return !v || /^\.{3,}$/.test(v); }
+        function touchApt(c, apt, patch) {
+            c.apts[apt] = Object.assign(c.apts[apt] || {}, patch, { updatedAt: Date.now() });
+        }
 
         // Thêm/cập nhật tài khoản đang nhập ở mục 4 (theo số tài khoản)
         function upsertBank(c) {
             const account = fieldVal('bankAccount');
             if (isPlaceholder(account)) return null;
-            const key = normCode(account);
-            let b = c.banks.find(x => normCode(x.account) === key);
-            if (!b) { b = { id: newId() }; c.banks.push(b); }
-            Object.assign(b, { account, holder: fieldVal('bankHolder'), bank: fieldVal('bankName'), updatedAt: Date.now() });
+            const id = bankIdOf(account);
+            let b = c.banks.find(x => x.id === id);
+            const data = { id, account, holder: fieldVal('bankHolder'), bank: fieldVal('bankName') };
+            if (b && alive(b) && b.holder === data.holder && b.bank === data.bank && b.account === data.account) return b;
+            if (!b) { b = {}; c.banks.push(b); }
+            Object.keys(b).forEach(k => delete b[k]);
+            Object.assign(b, data, { updatedAt: Date.now() });
             return b;
         }
 
@@ -1952,11 +2000,14 @@
             const name = partyName(rec);
             if (isPlaceholder(name)) { if (!silent) showToast(`Bên ${party} chưa có tên để lưu`); return null; }
             const c = loadContacts();
-            const key = partyKey(rec);
-            let item = c.parties.find(x => x.key === key);
-            if (!item) { item = { id: newId(), apts: [] }; c.parties.push(item); }
-            Object.assign(item, rec, { key, name, updatedAt: Date.now() });
-            if (!Array.isArray(item.apts)) item.apts = [];
+            const id = partyKey(rec);
+            let item = c.parties.find(x => x.id === id);
+            const oldApts = item && alive(item) && Array.isArray(item.apts) ? item.apts : [];
+            const oldBank = item && alive(item) ? item.bankId : undefined;
+            if (!item) { item = {}; c.parties.push(item); }
+            Object.keys(item).forEach(k => delete item[k]);
+            Object.assign(item, rec, { id, key: id, name, apts: [...oldApts], updatedAt: Date.now() });
+            if (oldBank) item.bankId = oldBank;
 
             const apt = normCode(fieldVal('aptCode'));
             if (apt && !item.apts.includes(apt)) item.apts.push(apt);
@@ -1965,12 +2016,11 @@
                 if (b) item.bankId = b.id;
             }
             if (apt) {
-                const m = c.apts[apt] || {};
-                if (party === 'A') { m.partyId = item.id; if (item.bankId) m.bankId = item.bankId; }
-                else m.tenantId = item.id;
-                if (fieldVal('aptAddress')) m.address = fieldVal('aptAddress');
-                m.project = getProjectKey();
-                c.apts[apt] = m;
+                const patch = party === 'A' ? { partyId: item.id } : { tenantId: item.id };
+                if (party === 'A' && item.bankId) patch.bankId = item.bankId;
+                if (fieldVal('aptAddress')) patch.address = fieldVal('aptAddress');
+                patch.project = getProjectKey();
+                touchApt(c, apt, patch);
             }
             saveContacts(c);
             if (!silent) showToast(`Đã lưu "${name}" vào danh bạ${apt ? ` (căn ${apt})` : ''}`);
@@ -1982,10 +2032,10 @@
             const b = upsertBank(c);
             if (!b) { showToast('Nhập số tài khoản trước khi lưu'); return; }
             // Gắn tài khoản với Bên A hiện tại (nếu Bên A đã có trong danh bạ) và với mã căn
-            const a = c.parties.find(x => x.key === partyKey(readParty('A')));
-            if (a) a.bankId = b.id;
+            const a = c.parties.find(x => alive(x) && x.id === partyKey(readParty('A')));
+            if (a && a.bankId !== b.id) { a.bankId = b.id; a.updatedAt = Date.now(); }
             const apt = normCode(fieldVal('aptCode'));
-            if (apt) c.apts[apt] = Object.assign(c.apts[apt] || {}, { bankId: b.id });
+            if (apt) touchApt(c, apt, { bankId: b.id });
             saveContacts(c);
             showToast(`Đã lưu tài khoản ${b.account}${a ? ` của ${a.name}` : ''}`);
         }
@@ -2001,8 +2051,7 @@
         }
 
         function applySavedParty(party, id, silent = false) {
-            const c = loadContacts();
-            const item = c.parties.find(x => x.id === id);
+            const item = loadContacts().parties.find(x => alive(x) && x.id === id);
             if (!item) return;
             const p = party.toLowerCase();
             isRestoring = true;
@@ -2027,7 +2076,7 @@
         }
 
         function applySavedBank(id, silent = false) {
-            const b = loadContacts().banks.find(x => x.id === id);
+            const b = loadContacts().banks.find(x => alive(x) && x.id === id);
             if (!b) return false;
             setInputValue('bankHolder', b.holder || '');
             setInputValue('bankAccount', b.account || '');
@@ -2040,18 +2089,65 @@
         function deleteSaved(kind, id, pickerKey) {
             const c = loadContacts();
             const list = kind === 'bank' ? c.banks : c.parties;
-            const item = list.find(x => x.id === id);
+            const item = list.find(x => alive(x) && x.id === id);
             if (!item) return;
             const label = kind === 'bank' ? `tài khoản ${item.account}` : `"${item.name}"`;
-            if (!confirm(`Xóa ${label} khỏi danh bạ đã lưu?`)) return;
-            if (kind === 'bank') c.banks = c.banks.filter(x => x.id !== id);
-            else c.parties = c.parties.filter(x => x.id !== id);
-            Object.values(c.apts).forEach(m => {
-                ['partyId', 'tenantId', 'bankId'].forEach(k => { if (m[k] === id) delete m[k]; });
+            if (!confirm(`Xóa ${label} khỏi danh bạ đã lưu${isDriveConfigured() ? ' (xóa trên mọi máy)' : ''}?`)) return;
+            // Giữ dấu xóa để các máy khác cũng xóa khi đồng bộ
+            Object.keys(item).forEach(k => delete item[k]);
+            Object.assign(item, { id, deleted: true, updatedAt: Date.now() });
+            Object.entries(c.apts).forEach(([apt, m]) => {
+                if (['partyId', 'tenantId', 'bankId'].some(k => m[k] === id)) {
+                    ['partyId', 'tenantId', 'bankId'].forEach(k => { if (m[k] === id) delete m[k]; });
+                    m.updatedAt = Date.now();
+                }
             });
             saveContacts(c);
             renderPicker(pickerKey);
             document.getElementById(`cpSearch${pickerKey}`).focus();
+        }
+
+        // ----- Đồng bộ mọi máy qua Apps Script -----
+        let contactsSyncTimer = null;
+        let contactsSyncing = false;
+        let contactsSyncAgain = false;
+        let contactsSyncState = { at: 0, ok: null, msg: '' };
+
+        function scheduleContactsSync(delay = 1200) {
+            if (!isDriveConfigured()) return;
+            clearTimeout(contactsSyncTimer);
+            contactsSyncTimer = setTimeout(syncContacts, delay);
+        }
+        async function syncContacts() {
+            if (!isDriveConfigured()) return;
+            if (contactsSyncing) { contactsSyncAgain = true; return; }
+            contactsSyncing = true;
+            try {
+                const d = await callDriveScript({ action: 'contactsSync', contacts: loadContacts() });
+                if (!d.contacts) throw new Error('script cần cập nhật');
+                // Gộp thêm với những gì vừa sửa trên máy trong lúc chờ
+                storageSet(CONTACTS_KEY, mergeContacts(loadContacts(), d.contacts));
+                contactsSyncState = { at: Date.now(), ok: true, msg: '' };
+            } catch (e) {
+                const old = /Không có nội dung file|script cần cập nhật/i.test(e.message);
+                contactsSyncState = { at: Date.now(), ok: false, msg: old ? 'Apps Script đang là bản cũ — dán Code.gs mới và triển khai Phiên bản mới.' : e.message };
+            } finally {
+                contactsSyncing = false;
+                ['A', 'B', 'Bank'].forEach(k => {
+                    const box = document.getElementById(`cpResults${k}`);
+                    if (box && !box.classList.contains('hidden')) renderPicker(k, true);
+                });
+                if (contactsSyncAgain) { contactsSyncAgain = false; scheduleContactsSync(300); }
+            }
+        }
+        function contactsSyncLine() {
+            if (!isDriveConfigured()) return '<i class="fa-solid fa-laptop"></i> Chỉ lưu trên máy này. Kết nối Drive (nút Hoàn tất & Lưu Drive) để dùng chung mọi máy.';
+            if (contactsSyncing || contactsSyncState.ok === null) return '<i class="fa-solid fa-rotate fa-spin"></i> Đang đồng bộ với các máy khác…';
+            if (contactsSyncState.ok) {
+                const t = new Date(contactsSyncState.at);
+                return `<i class="fa-solid fa-cloud"></i> Dùng chung mọi máy · đồng bộ lúc ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+            }
+            return `<i class="fa-solid fa-triangle-exclamation"></i> Chưa đồng bộ được: ${esc(contactsSyncState.msg)}`;
         }
 
         // ----- Ô tìm kiếm -----
@@ -2062,44 +2158,58 @@
             const terms = q ? q.split(' ') : [];
             const match = hay => terms.every(t => normText(hay).includes(t));
             if (key === 'Bank') {
-                return c.banks
+                return c.banks.filter(alive)
                     .filter(b => match([b.holder, b.account, b.bank].join(' ')))
                     .sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0))
                     .map(b => ({ id: b.id, kind: 'bank', name: b.holder || b.account, sub: [b.account, b.bank].filter(Boolean).join(' · ') }));
             }
-            return c.parties
+            return c.parties.filter(alive)
                 .filter(x => match([x.name, x.ind && x.ind.id, x.ind && x.ind.phone, x.comp && x.comp.tax, x.comp && x.comp.phone, x.comp && x.comp.rep, (x.apts || []).join(' ')].join(' ')))
                 .sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0))
                 .map(x => {
                     const isComp = x.type === 'company';
-                    const idNo = isComp ? (x.comp.tax && 'MST ' + x.comp.tax) : (x.ind.id && 'ID ' + x.ind.id);
-                    const phone = isComp ? x.comp.phone : x.ind.phone;
+                    const idNo = isComp ? (x.comp && x.comp.tax && 'MST ' + x.comp.tax) : (x.ind && x.ind.id && 'ID ' + x.ind.id);
+                    const phone = isComp ? x.comp && x.comp.phone : x.ind && x.ind.phone;
                     const apts = (x.apts || []).length ? 'Căn ' + x.apts.slice(-3).join(', ') : '';
                     return { id: x.id, kind: 'party', name: x.name, sub: [isComp ? 'Công ty' : 'Cá nhân', idNo, phone, apts].filter(Boolean).join(' · ') };
                 });
         }
 
-        function renderPicker(key) {
+        function renderPicker(key, fromSync = false) {
             const box = document.getElementById(`cpResults${key}`);
-            const all = key === 'Bank' ? loadContacts().banks : loadContacts().parties;
+            const c = loadContacts();
+            const total = (key === 'Bank' ? c.banks : c.parties).filter(alive).length;
             const items = pickerItems(key).slice(0, 12);
             pickerActive[key] = 0;
-            if (!all.length) {
-                box.innerHTML = `<div class="cp-empty">Chưa có dữ liệu đã lưu. Nhập thông tin rồi bấm <b>Lưu</b>; hợp đồng xuất Word / lưu Drive cũng được tự ghi nhớ.</div>`;
+            let html;
+            if (!total) {
+                html = `<div class="cp-empty">Chưa có dữ liệu đã lưu. Nhập thông tin rồi bấm <b>Lưu</b>; hợp đồng xuất Word / lưu Drive cũng được tự ghi nhớ.</div>`;
             } else if (!items.length) {
-                box.innerHTML = '<div class="cp-empty">Không tìm thấy kết quả phù hợp.</div>';
+                html = '<div class="cp-empty">Không tìm thấy kết quả phù hợp.</div>';
             } else {
-                const pick = key === 'Bank' ? id => `applySavedBank('${id}')` : id => `applySavedParty('${key}', '${id}')`;
-                box.innerHTML = items.map((it, i) => `
-                    <div class="cp-item${i === 0 ? ' is-active' : ''}" data-id="${it.id}" onmousedown="event.preventDefault()" onclick="${pick(it.id)}">
+                html = items.map((it, i) => `
+                    <div class="cp-item${i === 0 ? ' is-active' : ''}" data-id="${esc(it.id)}" data-kind="${it.kind}" onmousedown="event.preventDefault()" onclick="pickerClick(event, '${key}')">
                         <div class="min-w-0">
                             <div class="cp-name">${esc(it.name)}</div>
                             <div class="cp-sub">${esc(it.sub)}</div>
                         </div>
-                        <button type="button" class="cp-del" title="Xóa khỏi danh bạ" onclick="event.stopPropagation(); deleteSaved('${it.kind}', '${it.id}', '${key}')"><i class="fa-solid fa-trash-can"></i></button>
+                        <button type="button" class="cp-del" title="Xóa khỏi danh bạ"><i class="fa-solid fa-trash-can"></i></button>
                     </div>`).join('');
             }
+            box.innerHTML = html + `<div class="cp-sync">${contactsSyncLine()}</div>`;
             box.classList.remove('hidden');
+            // Mở ô tìm: lấy dữ liệu mới nhất từ các máy khác (tối đa 30 giây/lần)
+            if (!fromSync && isDriveConfigured() && !contactsSyncing && Date.now() - contactsSyncState.at > 30000) syncContacts();
+        }
+
+        function pickerClick(e, key) {
+            const row = e.target.closest('.cp-item');
+            if (!row) return;
+            const id = row.dataset.id;
+            const kind = row.dataset.kind;
+            if (e.target.closest('.cp-del')) { e.stopPropagation(); deleteSaved(kind, id, key); return; }
+            if (kind === 'bank') applySavedBank(id);
+            else applySavedParty(key, id);
         }
 
         function pickerKey(e, key) {
@@ -2189,13 +2299,12 @@
             const mem = c.apts[normCode(code)];
             if (!mem) return;
             const done = [];
-            const a = mem.partyId && c.parties.find(x => x.id === mem.partyId);
-            if (a && partyKey(readParty('A')) !== a.key) { applySavedParty('A', a.id, true); done.push('bên cho thuê'); }
-            if (mem.bankId && c.banks.some(b => b.id === mem.bankId) && normCode(fieldVal('bankAccount')) !== normCode((c.banks.find(b => b.id === mem.bankId) || {}).account)) {
-                applySavedBank(mem.bankId, true); done.push('tài khoản nhận tiền');
-            }
-            const t = mem.tenantId && c.parties.find(x => x.id === mem.tenantId);
-            if (t && ['ext', 'liq'].includes(state.contractMode) && partyKey(readParty('B')) !== t.key) { applySavedParty('B', t.id, true); done.push('bên thuê'); }
+            const a = mem.partyId && c.parties.find(x => alive(x) && x.id === mem.partyId);
+            if (a && partyKey(readParty('A')) !== a.id) { applySavedParty('A', a.id, true); done.push('bên cho thuê'); }
+            const bank = mem.bankId && c.banks.find(b => alive(b) && b.id === mem.bankId);
+            if (bank && normCode(fieldVal('bankAccount')) !== normCode(bank.account)) { applySavedBank(bank.id, true); done.push('tài khoản nhận tiền'); }
+            const t = mem.tenantId && c.parties.find(x => alive(x) && x.id === mem.tenantId);
+            if (t && ['ext', 'liq'].includes(state.contractMode) && partyKey(readParty('B')) !== t.id) { applySavedParty('B', t.id, true); done.push('bên thuê'); }
             if (done.length) {
                 syncAll();
                 saveNow();
@@ -2207,6 +2316,7 @@
             prevAptCode = fieldVal('aptCode');
             updateAptAddress(false, prevAptCode);
             syncAll();
+            if (isDriveConfigured() && getDriveConfig().verified) syncContacts();
         }
 
         // ==========================================
@@ -3749,6 +3859,7 @@
                 const d = await callDriveScript({ action: 'ping' });
                 setDriveVerified(true);
                 if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt); else releaseSharedStt();
+                syncContacts();
                 setDriveSettingsStatus('ok', `<i class="fa-solid fa-circle-check"></i> Kết nối thành công tới thư mục <strong>${esc(d.folder || '')}</strong>.`
                     + (d.sharedStt ? ` STT chung tiếp theo: <strong>${esc(d.nextStt)}</strong>.` : ' <br><span class="text-amber-700">Script đang là bản cũ (STT riêng từng máy) — dán Code.gs mới và triển khai Phiên bản mới để dùng STT chung.</span>'));
             } catch (e) {
