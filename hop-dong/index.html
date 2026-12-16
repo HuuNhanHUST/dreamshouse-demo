@@ -388,10 +388,11 @@
                     <i class="fa-solid fa-file-word"></i>
                     <span>Word</span>
                 </button>
-                <button onclick="openSaveDriveModal()" title="Hoàn tất, đặt tên chuẩn và lưu lên Google Drive" class="tb-btn drive">
+                <button id="btnTopDrive" onclick="openSaveDriveModal()" title="Hoàn tất, đặt tên chuẩn và lưu lên Google Drive" class="tb-btn drive">
                     <i class="fa-brands fa-google-drive"></i>
                     <span class="hidden sm:inline">Hoàn tất &amp; Lưu Drive</span>
                     <span class="sm:hidden">Drive</span>
+                    <span id="topDriveBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Chưa kết nối</span>
                 </button>
                 <button onclick="window.print()" title="In hoặc lưu thành PDF" class="tb-btn primary">
                     <i class="fa-solid fa-print"></i>
@@ -1090,7 +1091,7 @@
             </div>
 
             <label id="wrapDriveAlsoDownload" class="hidden flex items-center gap-2 text-[12px] text-gray-700 cursor-pointer">
-                <input type="checkbox" id="driveAlsoDownload" checked class="rounded" style="accent-color: #7D2A14;">
+                <input type="checkbox" id="driveAlsoDownload" onchange="storageSet(DRIVE_PREFS_KEY, { alsoDownload: this.checked })" class="rounded" style="accent-color: #7D2A14;">
                 Đồng thời tải một bản sao về máy
             </label>
 
@@ -1511,6 +1512,7 @@
             initContacts();
             if (hadSaved && !fromSetupLink) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
             if (fromSetupLink) connectFromSetupLink();
+            updateTopDriveBadge();
 
             // Đã kết nối Drive: khóa ô STT và lấy số mới nhất từ bộ đếm chung
             if (isDriveConfigured() && getDriveConfig().verified) {
@@ -3740,6 +3742,17 @@
         // 9. TỰ TẢI HỢP ĐỒNG LÊN GOOGLE DRIVE QUA APPS SCRIPT
         // ==========================================
         const DRIVE_UPLOAD_KEY = 'dreamshouse_drive_upload_v1'; // lưu riêng, không bị xóa khi Khôi phục gốc
+        const DRIVE_PREFS_KEY = 'dreamshouse_drive_prefs_v1';   // lựa chọn "tải bản sao về máy" (mặc định: không)
+
+        // Nhãn trên nút Drive ở thanh công cụ: báo rõ máy chưa kết nối
+        function updateTopDriveBadge() {
+            const configured = isDriveConfigured() && getDriveConfig().verified !== false;
+            const badge = document.getElementById('topDriveBadge');
+            if (badge) badge.classList.toggle('hidden', configured);
+            const btn = document.getElementById('btnTopDrive');
+            if (btn) btn.title = configured ? 'Hoàn tất, đặt tên chuẩn và lưu thẳng lên Google Drive'
+                : 'Máy này CHƯA kết nối Drive: bấm lưu chỉ tải file về máy. Mở link kết nối do quản lý gửi để lưu thẳng lên Drive.';
+        }
         let driveBusy = false;
 
         function getDriveConfig() {
@@ -3794,6 +3807,7 @@
                 setDriveVerified(true);
                 if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
                 syncContacts();
+                updateTopDriveBadge();
                 showToast(`Máy này đã kết nối Drive "${d.folder || ''}" — hợp đồng sẽ lưu thẳng về thư mục chung`);
             } catch (e) {
                 setDriveVerified(false);
@@ -3820,9 +3834,11 @@
                 none: 'bg-gray-200 text-gray-600', ok: 'bg-emerald-100 text-emerald-700', unverified: 'bg-amber-100 text-amber-800'
             }[badgeState];
             document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
+            document.getElementById('driveAlsoDownload').checked = !!(storageGet(DRIVE_PREFS_KEY) || {}).alsoDownload;
+            updateTopDriveBadge();
             document.getElementById('wrapDriveShareLink').classList.toggle('hidden', !(configured && c.verified));
             document.getElementById('driveShareLink').value = configured && c.verified ? buildDriveShareLink() : '';
-            document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Tải file & Mở Google Drive';
+            document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Chỉ tải về máy (chưa lên Drive)';
             document.getElementById('driveModeInfo').innerHTML = configured
                 ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này. STT do bộ đếm chung cấp nên mọi máy không bao giờ trùng số (nếu máy khác vừa lưu trước, file sẽ nhận số kế tiếp).'
                 : '<i class="fa-solid fa-circle-info"></i> <strong>Máy này chưa kết nối Drive</strong>, nên hệ thống chỉ tải file Word về máy, sao chép tên file và mở thư mục Drive để bạn kéo file vào. Để lưu thẳng lên Drive: mở <strong>link kết nối</strong> do quản lý gửi (chỉ cần 1 lần), hoặc nhập ở <strong>"Cài đặt kết nối"</strong> bên dưới.';
@@ -3989,7 +4005,8 @@
 
         function showDriveResult(type, html) {
             const box = document.getElementById('driveResult');
-            box.className = `rounded-xl border p-3 text-[12px] leading-relaxed ${type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`;
+            const tone = { ok: 'border-emerald-200 bg-emerald-50 text-emerald-800', warn: 'border-amber-300 bg-amber-50 text-amber-900' }[type] || 'border-red-200 bg-red-50 text-red-700';
+            box.className = `rounded-xl border p-3 text-[12px] leading-relaxed ${tone}`;
             box.innerHTML = html;
         }
 
@@ -4003,9 +4020,12 @@
                 copyGeneratedFileName(true);
                 downloadBlob(blob, fileName);
                 bumpFileOrderNumber();
-                closeSaveDriveModal();
                 window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
-                showToast('Đã tải file đúng cú pháp & mở thư mục Google Drive!');
+                showDriveResult('warn', `
+                    <div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> File mới TẢI VỀ MÁY — CHƯA có trên Google Drive</div>
+                    <div>Máy này chưa kết nối Drive. Kéo file vừa tải (thư mục Downloads) vào thư mục Drive vừa mở; tên file đã được sao chép sẵn.</div>
+                    <div class="mt-1.5">Để lần sau lưu thẳng lên Drive: mở <strong>link kết nối</strong> do quản lý gửi trên máy này (chỉ cần 1 lần).</div>`);
+                document.getElementById('driveResult').classList.remove('hidden');
                 return;
             }
 
