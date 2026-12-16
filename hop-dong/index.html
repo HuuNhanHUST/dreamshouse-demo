@@ -1090,8 +1090,16 @@
                 <p id="driveModeInfo" class="text-[11.5px] text-gray-600 pt-1 leading-relaxed"></p>
             </div>
 
+            <div class="flex items-center gap-2 text-[12px] text-gray-700">
+                <span class="font-semibold">Định dạng lưu:</span>
+                <div class="seg" style="display:inline-flex">
+                    <button type="button" id="btnFmtPdf" onclick="setDriveFormat('pdf')"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                    <button type="button" id="btnFmtDoc" onclick="setDriveFormat('doc')"><i class="fa-solid fa-file-word"></i> Word (.doc)</button>
+                </div>
+            </div>
+
             <label id="wrapDriveAlsoDownload" class="hidden flex items-center gap-2 text-[12px] text-gray-700 cursor-pointer">
-                <input type="checkbox" id="driveAlsoDownload" onchange="storageSet(DRIVE_PREFS_KEY, { alsoDownload: this.checked })" class="rounded" style="accent-color: #7D2A14;">
+                <input type="checkbox" id="driveAlsoDownload" onchange="setDrivePref('alsoDownload', this.checked)" class="rounded" style="accent-color: #7D2A14;">
                 Đồng thời tải một bản sao về máy
             </label>
 
@@ -3850,14 +3858,17 @@
                 none: 'bg-gray-200 text-gray-600', ok: 'bg-emerald-100 text-emerald-700', unverified: 'bg-amber-100 text-amber-800'
             }[badgeState];
             document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
-            document.getElementById('driveAlsoDownload').checked = !!(storageGet(DRIVE_PREFS_KEY) || {}).alsoDownload;
+            document.getElementById('driveAlsoDownload').checked = !!getDrivePrefs().alsoDownload;
+            const fmt = getDriveFormat();
+            document.getElementById('btnFmtPdf').classList.toggle('active', fmt === 'pdf');
+            document.getElementById('btnFmtDoc').classList.toggle('active', fmt === 'doc');
             updateTopDriveBadge();
             document.getElementById('wrapDriveShareLink').classList.toggle('hidden', !(configured && c.verified));
             document.getElementById('driveShareLink').value = configured && c.verified ? buildDriveShareLink() : '';
             document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Chỉ tải về máy (chưa lên Drive)';
             document.getElementById('driveModeInfo').innerHTML = configured
-                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này. STT do bộ đếm chung cấp nên mọi máy không bao giờ trùng số (nếu máy khác vừa lưu trước, file sẽ nhận số kế tiếp).'
-                : '<i class="fa-solid fa-circle-info"></i> <strong>Máy này chưa kết nối Drive</strong>, nên hệ thống chỉ tải file Word về máy, sao chép tên file và mở thư mục Drive để bạn kéo file vào. Để lưu thẳng lên Drive: mở <strong>link kết nối</strong> do quản lý gửi (chỉ cần 1 lần), hoặc nhập ở <strong>"Cài đặt kết nối"</strong> bên dưới.';
+                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file ' + (fmt === 'pdf' ? 'PDF' : 'Word') + ' được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này. STT do bộ đếm chung cấp nên mọi máy không bao giờ trùng số (nếu máy khác vừa lưu trước, file sẽ nhận số kế tiếp).'
+                : '<i class="fa-solid fa-circle-info"></i> <strong>Máy này chưa kết nối Drive</strong>, nên hệ thống chỉ tải file ' + (fmt === 'pdf' ? 'PDF' : 'Word') + ' về máy, sao chép tên file và mở thư mục Drive để bạn kéo file vào. Để lưu thẳng lên Drive: mở <strong>link kết nối</strong> do quản lý gửi (chỉ cần 1 lần), hoặc nhập ở <strong>"Cài đặt kết nối"</strong> bên dưới.';
         }
 
         function openSaveDriveModal() {
@@ -4010,13 +4021,13 @@
             }
         }
 
-        function setDriveButtonBusy(busy) {
+        function setDriveButtonBusy(busy, text) {
             const btn = document.getElementById('btnDriveSave');
             const icon = document.getElementById('btnDriveSaveIcon');
             btn.disabled = busy;
             btn.style.opacity = busy ? '.7' : '';
             icon.className = busy ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-up';
-            if (busy) document.getElementById('btnDriveSaveText').textContent = 'Đang lưu lên Drive…';
+            if (busy) document.getElementById('btnDriveSaveText').textContent = text || 'Đang lưu lên Drive…';
             else refreshDriveModalUI();
         }
 
@@ -4030,7 +4041,21 @@
         async function executeDownloadAndOpenDrive() {
             if (driveBusy) return;
             rememberCurrentContract();
-            const { blob, fileName, driveName } = buildWordDocument();
+            const fmt = getDriveFormat();
+            let built;
+            driveBusy = true;
+            setDriveButtonBusy(true, fmt === 'pdf' ? 'Đang tạo PDF…' : 'Đang tạo file…');
+            try {
+                built = await buildContractFile(fmt);
+            } catch (e) {
+                driveBusy = false;
+                setDriveButtonBusy(false);
+                showDriveResult('err', `<div class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa tạo được file ${fmt.toUpperCase()}</div><div>${esc(e.message)} Bạn có thể chọn định dạng Word (.doc) rồi lưu lại.</div>`);
+                return;
+            }
+            driveBusy = false;
+            setDriveButtonBusy(false);
+            const { blob, fileName, driveName, ext, mimeType } = built;
 
             // Chưa cài kết nối: tải về máy & mở thư mục Drive như trước
             if (!isDriveConfigured()) {
@@ -4055,15 +4080,15 @@
                 const content = await blobToBase64(blob);
                 const d = await callDriveScript({
                     fileName: driveName,
-                    nameRest: `${buildFileNameRest(false)}.doc`,
-                    mimeType: 'application/msword',
+                    nameRest: `${buildFileNameRest(false)}.${ext}`,
+                    mimeType,
                     content,
                     sale: document.getElementById('saleName').value.trim()
                 });
                 setDriveVerified(true);
                 if (d.sharedStt) {
                     applySharedStt(d.nextStt);
-                    if (alsoDownload) downloadBlob(blob, `${d.stt}. ${buildFileNameRest(true)}.doc`);
+                    if (alsoDownload) downloadBlob(blob, `${d.stt}. ${buildFileNameRest(true)}.${ext}`);
                 } else {
                     releaseSharedStt();
                     if (alsoDownload) downloadBlob(blob, fileName);
@@ -4205,6 +4230,91 @@
 
             const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
             return { blob, fileName, driveName };
+        }
+
+        // ----- Lựa chọn định dạng (mặc định PDF), nhớ theo từng trình duyệt -----
+        function getDrivePrefs() { return storageGet(DRIVE_PREFS_KEY) || {}; }
+        function setDrivePref(key, value) { storageSet(DRIVE_PREFS_KEY, Object.assign(getDrivePrefs(), { [key]: value })); }
+        function getDriveFormat() { return getDrivePrefs().format === 'doc' ? 'doc' : 'pdf'; }
+        function setDriveFormat(fmt) { setDrivePref('format', fmt === 'doc' ? 'doc' : 'pdf'); refreshDriveModalUI(); }
+
+        // ----- Xuất PDF khổ A4 từ đúng trang hợp đồng đang xem -----
+        const HTML2PDF_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        let html2pdfLoading = null;
+        function loadHtml2Pdf() {
+            if (window.html2pdf) return Promise.resolve();
+            if (!html2pdfLoading) {
+                html2pdfLoading = new Promise((resolve, reject) => {
+                    const sc = document.createElement('script');
+                    sc.src = HTML2PDF_SRC;
+                    sc.onload = () => resolve();
+                    sc.onerror = () => { html2pdfLoading = null; reject(new Error('Không tải được bộ tạo PDF (kiểm tra mạng).')); };
+                    document.head.appendChild(sc);
+                });
+            }
+            return html2pdfLoading;
+        }
+
+        async function buildPdfDocument() {
+            await loadHtml2Pdf();
+            const src = document.getElementById('contractDocument');
+            const clone = src.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.removeAttribute('contenteditable');
+            clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+            clone.classList.remove('highlight-sync', 'edit-mode-active');
+            // Lề do PDF đảm nhận: bỏ khung, bóng, thu phóng của bản xem trước
+            Object.assign(clone.style, { zoom: '', padding: '0', margin: '0', width: 'auto', minHeight: '0', boxShadow: 'none', outline: 'none', background: '#fff' });
+            // Đo trước ở đúng bề rộng trang PDF: hàng bảng ngắn giữ nguyên khối,
+            // hàng dài (song ngữ) được ngắt theo từng đoạn chữ để không bỏ trống nửa trang
+            const holder = document.createElement('div');
+            Object.assign(holder.style, { position: 'fixed', left: '-10000px', top: '0', width: '183mm', visibility: 'hidden' });
+            holder.appendChild(clone);
+            document.body.appendChild(holder);
+            // Khối chữ nhiều dòng nối bằng <br>: tách mỗi dòng thành một khối riêng để ngắt trang theo dòng
+            clone.querySelectorAll('p, div, td').forEach(el => {
+                if (![...el.childNodes].some(n => n.nodeName === 'BR')) return;
+                const parts = [[]];
+                [...el.childNodes].forEach(n => { if (n.nodeName === 'BR') parts.push([]); else parts[parts.length - 1].push(n); });
+                el.textContent = '';
+                parts.forEach(nodes => {
+                    const line = document.createElement('span');
+                    line.className = 'pdf-line';
+                    line.style.display = 'block';
+                    if (!nodes.length || nodes.every(n => n.nodeType === 3 && !n.textContent.trim())) line.innerHTML = '&nbsp;';
+                    else nodes.forEach(n => line.appendChild(n));
+                    el.appendChild(line);
+                });
+            });
+            const mm = holder.getBoundingClientRect().width / 183;
+            const keep = (el, maxMm) => { if (el.getBoundingClientRect().height < maxMm * mm) el.classList.add('pdf-keep'); };
+            clone.querySelectorAll('tr').forEach(tr => keep(tr, 90));
+            clone.querySelectorAll('p, li, .pdf-line, div:not(:has(div, p, table, ul, ol, .pdf-line))').forEach(el => keep(el, 60));
+            holder.remove();
+            const opt = {
+                margin: [12, 15, 14, 12], // mm: trên, trái, dưới, phải
+                image: { type: 'jpeg', quality: 0.92 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, scrollX: 0, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+                pagebreak: {
+                    mode: ['legacy'], // không theo page-break-inside của bảng (hàng song ngữ rất dài)
+                    before: '.page-break-before',
+                    // Không cắt ngang dòng chữ, hàng bảng, khối chữ ký
+                    avoid: ['.pdf-keep', '.signature-block', '.section-title', '.party-title']
+                }
+            };
+            const blob = await window.html2pdf().set(opt).from(clone).outputPdf('blob');
+            return {
+                blob: new Blob([blob], { type: 'application/pdf' }),
+                fileName: `${buildStandardFileName(true)}.pdf`,
+                driveName: `${buildStandardFileName(false)}.pdf`
+            };
+        }
+
+        // Tạo file theo định dạng đã chọn
+        async function buildContractFile(fmt) {
+            if (fmt === 'pdf') return Object.assign(await buildPdfDocument(), { ext: 'pdf', mimeType: 'application/pdf' });
+            return Object.assign(buildWordDocument(), { ext: 'doc', mimeType: 'application/msword' });
         }
 
         function downloadBlob(blob, fileName) {
