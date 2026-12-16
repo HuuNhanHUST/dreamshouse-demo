@@ -3755,9 +3755,25 @@
         }
         let driveBusy = false;
 
+        // Kết nối mặc định cho mọi máy (theo yêu cầu: link trang thường tự lưu lên Drive).
+        // Muốn khóa lại: chạy doiMaTruyCap trong Apps Script — mã này hết hiệu lực ngay.
+        const DEFAULT_DRIVE_LINK = 'eyJ1IjoiaHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3cmhnbklEY1QyRThWUXNoU2xzMkR3X2pJWmh3N3hVOTJPWnh0b3h2S0ZpQnVxUjVnM0F6NFEyZFBRTU1uNDFkQjdvQS9leGVjIiwiYyI6IjA2OTlGQTMxNTAifQ';
+        function decodeDriveLink(payload) {
+            try {
+                let b64 = String(payload || '').replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const d = JSON.parse(decodeURIComponent(escape(atob(b64))));
+                return { url: String(d.u || '').trim(), code: String(d.c || '').trim() };
+            } catch (e) { return null; }
+        }
         function getDriveConfig() {
             const c = storageGet(DRIVE_UPLOAD_KEY) || {};
-            return { url: String(c.url || '').trim(), code: String(c.code || '').trim(), verified: !!c.verified };
+            const url = String(c.url || '').trim(), code = String(c.code || '').trim();
+            if (url && code) return { url, code, verified: !!c.verified };
+            // Máy chưa tự cài: dùng kết nối mặc định (kiểm tra lại ngay khi mở trang)
+            const def = decodeDriveLink(DEFAULT_DRIVE_LINK);
+            if (def && def.url && def.code) return { url: def.url, code: def.code, verified: c.verified !== false, isDefault: true };
+            return { url, code, verified: !!c.verified };
         }
         function isValidScriptUrl(url) {
             return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?$/.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
@@ -3877,7 +3893,8 @@
 
         function setDriveVerified(verified) {
             const c = getDriveConfig();
-            storageSet(DRIVE_UPLOAD_KEY, { url: c.url, code: c.code, verified });
+            // Đang dùng kết nối mặc định: chỉ ghi trạng thái, không chép mã vào máy (để đổi mã mặc định sau này vẫn áp dụng)
+            storageSet(DRIVE_UPLOAD_KEY, c.isDefault ? { verified } : { url: c.url, code: c.code, verified });
         }
 
         // Giải thích dễ hiểu cho các lỗi thường gặp
