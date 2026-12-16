@@ -29,6 +29,14 @@ Làm **một lần**, bằng tài khoản Google có quyền ghi vào thư mục
 
 Từ đó nút đổi thành **Lưu thẳng lên Google Drive**: file Word được lưu ngay vào thư mục với đúng tên chuẩn, STT tự tăng.
 
+### Kết nối các máy khác bằng 1 link (không phải nhập lại)
+
+1. Trên máy đã kết nối: **Hoàn tất & Lưu Drive** → **Cài đặt kết nối** → mục **Kết nối máy khác bằng 1 link** → **Sao chép**.
+2. Gửi link đó cho nhân viên qua kênh nội bộ.
+3. Nhân viên mở link **một lần** trên máy và trình duyệt họ dùng. Trang báo "Máy này đã kết nối Drive…" là xong. Từ đó máy đó lưu thẳng về thư mục chung, dùng chung STT và danh bạ.
+
+Link chứa mã truy cập (phần sau dấu `#`, không gửi lên GitHub). Trang tự xóa phần này khỏi thanh địa chỉ sau khi đọc. **Chỉ gửi nội bộ.** Khi đổi mã bằng `doiMaTruyCap`, link cũ hết hiệu lực: kết nối lại một máy bằng mã mới rồi gửi link mới.
+
 ## STT dùng chung cho mọi máy
 
 Khi đã kết nối, ô **STT** trên trang bị khóa và hiện "STT chung (tự lấy từ Drive)". Số do script cấp lúc lưu, có khóa chống trùng: hai máy lưu cùng lúc vẫn nhận hai số khác nhau. Lần đầu, script tự lấy **số lớn nhất ở đầu tên các file trong thư mục + 1**.

@@ -1112,6 +1112,14 @@
                         <button type="button" onclick="clearDriveSettings()" class="tb-btn quiet"><i class="fa-solid fa-trash-can"></i> Xóa</button>
                     </div>
                     <div id="driveSettingsStatus" class="text-[11.5px] leading-relaxed"></div>
+                    <div id="wrapDriveShareLink" class="hidden pt-2 mt-1 border-t border-gray-200 space-y-1.5">
+                        <div class="text-[11.5px] font-semibold text-gray-700"><i class="fa-solid fa-share-nodes text-gray-400"></i> Kết nối máy khác bằng 1 link</div>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Gửi link này cho nhân viên (Zalo, email nội bộ). Máy nào mở link một lần là tự kết nối: hợp đồng lưu thẳng về thư mục Drive chung, dùng chung STT và danh bạ. <strong class="text-red-700">Chỉ gửi nội bộ</strong> — ai có link đều lưu được file và xem được danh bạ.</p>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="driveShareLink" readonly onclick="this.select()" class="flex-1 min-w-0 px-2.5 py-1.5 text-[11px] border border-gray-300 rounded-md bg-white text-gray-600">
+                            <button type="button" onclick="copyDriveShareLink()" class="tb-btn primary"><i class="fa-solid fa-copy"></i> Sao chép</button>
+                        </div>
+                    </div>
                 </div>
             </details>
 
@@ -1499,8 +1507,10 @@
             window.addEventListener('beforeunload', saveNow);
             fitPreviewToScreen();
 
+            const fromSetupLink = readSetupLink();
             initContacts();
-            if (hadSaved) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
+            if (hadSaved && !fromSetupLink) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
+            if (fromSetupLink) connectFromSetupLink();
 
             // Đã kết nối Drive: khóa ô STT và lấy số mới nhất từ bộ đếm chung
             if (isDriveConfigured() && getDriveConfig().verified) {
@@ -3744,6 +3754,53 @@
             return isValidScriptUrl(c.url) && !!c.code;
         }
 
+        // ----- Link kết nối: mở 1 lần là máy đó tự kết nối Drive -----
+        // Thông tin nằm sau dấu # nên không gửi lên máy chủ GitHub; trang xóa nó khỏi thanh địa chỉ ngay khi đọc.
+        const SETUP_HASH_KEY = 'ket-noi';
+        function buildDriveShareLink() {
+            const c = getDriveConfig();
+            const raw = JSON.stringify({ u: c.url, c: c.code });
+            const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            return `${location.origin}${location.pathname}#${SETUP_HASH_KEY}=${b64}`;
+        }
+        function copyDriveShareLink() {
+            const link = buildDriveShareLink();
+            const done = () => showToast('Đã sao chép link kết nối — gửi cho nhân viên mở 1 lần là xong');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(link).then(done).catch(() => (copyTextFallback(link) ? done() : showToast('Hãy bôi đen link và nhấn Ctrl+C')));
+            } else if (copyTextFallback(link)) done();
+            else showToast('Hãy bôi đen link và nhấn Ctrl+C');
+        }
+        // Trả về true nếu trang được mở bằng link kết nối hợp lệ
+        function readSetupLink() {
+            const m = location.hash.match(new RegExp('[#&]' + SETUP_HASH_KEY + '=([A-Za-z0-9_-]+)'));
+            if (!m) return false;
+            history.replaceState(null, '', location.pathname + location.search); // xóa mã khỏi thanh địa chỉ
+            try {
+                let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const d = JSON.parse(decodeURIComponent(escape(atob(b64))));
+                if (!isValidScriptUrl(d.u) || !d.c) throw new Error('bad');
+                storageSet(DRIVE_UPLOAD_KEY, { url: String(d.u).trim(), code: normalizeAccessCode(d.c), verified: false });
+                return true;
+            } catch (e) {
+                showToast('Link kết nối không hợp lệ — xin quản lý gửi lại link mới');
+                return false;
+            }
+        }
+        async function connectFromSetupLink() {
+            try {
+                const d = await callDriveScript({ action: 'ping' });
+                setDriveVerified(true);
+                if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
+                syncContacts();
+                showToast(`Máy này đã kết nối Drive "${d.folder || ''}" — hợp đồng sẽ lưu thẳng về thư mục chung`);
+            } catch (e) {
+                setDriveVerified(false);
+                showToast('Chưa kết nối được Drive: ' + e.message.replace(/<[^>]+>/g, ''));
+            }
+        }
+
         function setDriveSettingsStatus(type, html) {
             const el = document.getElementById('driveSettingsStatus');
             const color = { ok: 'text-emerald-700', err: 'text-red-600', info: 'text-gray-500' }[type] || 'text-gray-500';
@@ -3763,10 +3820,12 @@
                 none: 'bg-gray-200 text-gray-600', ok: 'bg-emerald-100 text-emerald-700', unverified: 'bg-amber-100 text-amber-800'
             }[badgeState];
             document.getElementById('wrapDriveAlsoDownload').classList.toggle('hidden', !configured);
+            document.getElementById('wrapDriveShareLink').classList.toggle('hidden', !(configured && c.verified));
+            document.getElementById('driveShareLink').value = configured && c.verified ? buildDriveShareLink() : '';
             document.getElementById('btnDriveSaveText').textContent = configured ? 'Lưu thẳng lên Google Drive' : 'Tải file & Mở Google Drive';
             document.getElementById('driveModeInfo').innerHTML = configured
                 ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Bấm <strong>"Lưu thẳng lên Google Drive"</strong>: file Word được lưu ngay vào thư mục hợp đồng trên Drive với đúng tên này. STT do bộ đếm chung cấp nên mọi máy không bao giờ trùng số (nếu máy khác vừa lưu trước, file sẽ nhận số kế tiếp).'
-                : '<i class="fa-solid fa-circle-info"></i> Chưa cài kết nối tự tải lên, nên hệ thống sẽ tải file Word về máy, sao chép tên file, tăng STT +1 và mở thư mục Drive để bạn kéo file vào. Mở <strong>"Cài đặt kết nối"</strong> bên dưới để lưu thẳng lên Drive.';
+                : '<i class="fa-solid fa-circle-info"></i> <strong>Máy này chưa kết nối Drive</strong>, nên hệ thống chỉ tải file Word về máy, sao chép tên file và mở thư mục Drive để bạn kéo file vào. Để lưu thẳng lên Drive: mở <strong>link kết nối</strong> do quản lý gửi (chỉ cần 1 lần), hoặc nhập ở <strong>"Cài đặt kết nối"</strong> bên dưới.';
         }
 
         function openSaveDriveModal() {
