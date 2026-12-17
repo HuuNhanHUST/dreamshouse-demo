@@ -319,6 +319,19 @@
                 page-break-inside: avoid;
             }
         }
+        /* Màn hình khóa trang */
+        body.locked > *:not(#lockScreen) { visibility: hidden !important; }
+        #lockScreen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: radial-gradient(1200px 600px at 20% 0%, #FDE9CF 0%, transparent 60%), linear-gradient(160deg, #FBF6F3 0%, #F3E7E0 100%); }
+        #lockScreen.hidden { display: none; }
+        .lock-card { width: 100%; max-width: 380px; background: #fff; border-radius: 18px; padding: 28px 26px 22px;
+            box-shadow: 0 1px 2px rgba(12,10,9,.06), 0 20px 50px -12px rgba(125,42,20,.25); border: 1px solid #EFE3DC; }
+        .lock-card input { width: 100%; height: 44px; border: 1px solid #E5D6CD; border-radius: 10px; padding: 0 14px; font-size: 16px;
+            letter-spacing: 3px; text-transform: uppercase; text-align: center; font-weight: 600; outline: none; }
+        .lock-card input:focus { border-color: #F58E16; box-shadow: 0 0 0 3px rgba(245,142,22,.18); }
+        .lock-card button { width: 100%; height: 44px; border-radius: 10px; background: #7D2A14; color: #fff; font-weight: 600; font-size: 14px; }
+        .lock-card button:hover { background: #5F220F; }
+        .lock-card button:disabled { opacity: .7; cursor: wait; }
         /* Danh bạ đã lưu: ô tìm kiếm + danh sách gợi ý */
         .cp-row { display: flex; gap: 6px; align-items: stretch; }
         .cp-box { position: relative; flex: 1; min-width: 0; }
@@ -341,7 +354,28 @@
         .cp-hint b { color: #5F220F; }
     </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden text-gray-800">
+<body class="h-screen flex flex-col overflow-hidden text-gray-800 locked">
+
+    <!-- MÀN HÌNH KHÓA: phải có mã truy cập mới dùng được trang -->
+    <div id="lockScreen" class="no-print">
+        <form class="lock-card" onsubmit="event.preventDefault(); unlockWithCode();" autocomplete="off">
+            <div class="flex items-center gap-2.5 mb-5">
+                <svg width="38" height="30" viewBox="0 0 400 320" aria-hidden="true">
+                    <g transform="translate(0 -27) scale(1 1.2)">
+                        <path d="M188 86 L245 24 L360 120 L360 245 L312 245 L312 140 L220 68 L194 95 Z" fill="#7D2A14"/>
+                        <path d="M40 166 L150 62 L264 156 L264 245 L215 245 L215 174 L136 108 L40 186 Z" fill="#7D2A14"/>
+                        <path d="M40 206 L102 152 L164 206 L164 245 L40 245 Z" fill="#F58E16"/>
+                    </g>
+                </svg>
+                <div class="wordmark"><b>DREAM’S HOUSE</b><i>Going Home</i></div>
+            </div>
+            <div class="flex items-center gap-2 text-[17px] font-bold text-gray-900 mb-1"><i class="fa-solid fa-lock text-[15px]" style="color:#7D2A14"></i> Hệ thống soạn hợp đồng</div>
+            <p class="text-[12.5px] text-gray-500 mb-4 leading-relaxed">Trang nội bộ. Nhập <strong>mã truy cập</strong> do quản lý cung cấp — mỗi máy chỉ cần nhập 1 lần.</p>
+            <input id="lockCode" type="text" inputmode="text" maxlength="40" placeholder="MÃ TRUY CẬP" spellcheck="false" aria-label="Mã truy cập">
+            <div id="lockMsg" class="text-[12px] leading-relaxed min-h-[18px] my-2.5 text-red-600"></div>
+            <button id="lockBtn" type="submit"><i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Mở khóa</button>
+        </form>
+    </div>
 
     <!-- THANH TRÊN CÙNG - BỘ NHẬN DIỆN DREAM'S HOUSE -->
     <header class="no-print topbar z-20 flex-shrink-0">
@@ -1118,7 +1152,7 @@
                     <input type="password" id="driveAccessCode" placeholder="Mã truy cập" autocomplete="off" spellcheck="false" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md bg-white outline-none focus:border-orange-600">
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="testDriveConnection()" class="tb-btn"><i class="fa-solid fa-link"></i> Lưu & kiểm tra kết nối</button>
-                        <button type="button" onclick="clearDriveSettings()" class="tb-btn quiet"><i class="fa-solid fa-trash-can"></i> Xóa</button>
+                        <button type="button" onclick="clearDriveSettings()" class="tb-btn quiet" title="Xóa mã trên máy này và khóa trang"><i class="fa-solid fa-lock"></i> Khóa máy này</button>
                     </div>
                     <div id="driveSettingsStatus" class="text-[11.5px] leading-relaxed"></div>
                     <div id="wrapDriveShareLink" class="hidden pt-2 mt-1 border-t border-gray-200 space-y-1.5">
@@ -1519,8 +1553,14 @@
             const fromSetupLink = readSetupLink();
             initContacts();
             if (hadSaved && !fromSetupLink) showToast('Đã khôi phục dữ liệu bạn nhập lần trước');
-            if (fromSetupLink) connectFromSetupLink();
             updateTopDriveBadge();
+            if (fromSetupLink) { showLockScreen(); setLockBusy('Đang kết nối bằng link…'); connectFromSetupLink(); }
+            else if (isPageUnlocked()) hideLockScreen();
+            else showLockScreen();
+            // Dán link kết nối vào tab đang mở trang (chỉ đổi phần #, trang không tải lại)
+            window.addEventListener('hashchange', () => {
+                if (readSetupLink()) { showLockScreen(); setLockBusy('Đang kết nối bằng link…'); connectFromSetupLink(); }
+            });
 
             // Đã kết nối Drive: khóa ô STT và lấy số mới nhất từ bộ đếm chung
             if (isDriveConfigured() && getDriveConfig().verified) {
@@ -3763,25 +3803,12 @@
         }
         let driveBusy = false;
 
-        // Kết nối mặc định cho mọi máy (theo yêu cầu: link trang thường tự lưu lên Drive).
-        // Muốn khóa lại: chạy doiMaTruyCap trong Apps Script — mã này hết hiệu lực ngay.
-        const DEFAULT_DRIVE_LINK = 'eyJ1IjoiaHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3cmhnbklEY1QyRThWUXNoU2xzMkR3X2pJWmh3N3hVOTJPWnh0b3h2S0ZpQnVxUjVnM0F6NFEyZFBRTU1uNDFkQjdvQS9leGVjIiwiYyI6IjA2OTlGQTMxNTAifQ';
-        function decodeDriveLink(payload) {
-            try {
-                let b64 = String(payload || '').replace(/-/g, '+').replace(/_/g, '/');
-                while (b64.length % 4) b64 += '=';
-                const d = JSON.parse(decodeURIComponent(escape(atob(b64))));
-                return { url: String(d.u || '').trim(), code: String(d.c || '').trim() };
-            } catch (e) { return null; }
-        }
+        // Trang bị KHÓA: chỉ nhúng link script (không có mã). Mỗi máy phải nhập mã truy cập 1 lần
+        // (hoặc mở link kết nối) mới dùng được. Đổi mã bằng doiMaTruyCap → mọi máy bị khóa lại.
+        const LOCK_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwrhgnIDcT2E8VQshSls2Dw_jIZhw7xU92OZxtoxvKFiBuqR5g3Az4Q2dPQMMn41dB7oA/exec';
         function getDriveConfig() {
             const c = storageGet(DRIVE_UPLOAD_KEY) || {};
-            const url = String(c.url || '').trim(), code = String(c.code || '').trim();
-            if (url && code) return { url, code, verified: !!c.verified };
-            // Máy chưa tự cài: dùng kết nối mặc định (kiểm tra lại ngay khi mở trang)
-            const def = decodeDriveLink(DEFAULT_DRIVE_LINK);
-            if (def && def.url && def.code) return { url: def.url, code: def.code, verified: c.verified !== false, isDefault: true };
-            return { url, code, verified: !!c.verified };
+            return { url: String(c.url || '').trim(), code: String(c.code || '').trim(), verified: !!c.verified };
         }
         function isValidScriptUrl(url) {
             return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?$/.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
@@ -3832,11 +3859,72 @@
                 if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
                 syncContacts();
                 updateTopDriveBadge();
+                hideLockScreen();
                 showToast(`Máy này đã kết nối Drive "${d.folder || ''}" — hợp đồng sẽ lưu thẳng về thư mục chung`);
             } catch (e) {
-                setDriveVerified(false);
-                showToast('Chưa kết nối được Drive: ' + e.message.replace(/<[^>]+>/g, ''));
+                if (!lockIfCodeRejected(e.message)) {
+                    setDriveVerified(false);
+                    showLockScreen('Chưa kết nối được bằng link này: ' + esc(e.message.replace(/<[^>]+>/g, '')) + '. Kiểm tra mạng, hoặc nhập mã truy cập.');
+                }
             }
+        }
+
+        // ----- KHÓA TRANG -----
+        function isPageUnlocked() { return isDriveConfigured() && getDriveConfig().verified; }
+        function showLockScreen(msg, isInfo) {
+            document.body.classList.add('locked');
+            document.getElementById('lockScreen').classList.remove('hidden');
+            const m = document.getElementById('lockMsg');
+            m.className = 'text-[12px] leading-relaxed min-h-[18px] my-2.5 ' + (isInfo ? 'text-gray-500' : 'text-red-600');
+            m.innerHTML = msg || '';
+            const btn = document.getElementById('lockBtn');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Mở khóa';
+            setTimeout(() => document.getElementById('lockCode').focus(), 50);
+        }
+        function hideLockScreen() {
+            document.body.classList.remove('locked');
+            document.getElementById('lockScreen').classList.add('hidden');
+            document.getElementById('lockCode').value = '';
+            fitPreviewToScreen();
+        }
+        function setLockBusy(text) {
+            const btn = document.getElementById('lockBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> ${text}`;
+            document.getElementById('lockMsg').textContent = '';
+        }
+        async function unlockWithCode() {
+            const code = normalizeAccessCode(document.getElementById('lockCode').value);
+            if (!code) { showLockScreen('Hãy nhập mã truy cập.'); return; }
+            const prev = getDriveConfig();
+            const url = isValidScriptUrl(prev.url) ? prev.url : LOCK_SCRIPT_URL;
+            storageSet(DRIVE_UPLOAD_KEY, { url, code, verified: false });
+            setLockBusy('Đang kiểm tra mã…');
+            try {
+                const d = await callDriveScript({ action: 'ping' });
+                setDriveVerified(true);
+                if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
+                syncContacts();
+                updateTopDriveBadge();
+                hideLockScreen();
+                showToast('Đã mở khóa — hợp đồng sẽ lưu thẳng lên Google Drive');
+            } catch (e) {
+                storageSet(DRIVE_UPLOAD_KEY, { url, code: '', verified: false });
+                const msg = /Sai mã/i.test(e.message) ? 'Mã truy cập không đúng hoặc đã được đổi. Hỏi quản lý mã mới.'
+                    : 'Chưa kiểm tra được mã: ' + esc(e.message.replace(/<[^>]+>/g, '')) + ' — kiểm tra mạng rồi thử lại.';
+                showLockScreen(msg);
+            }
+        }
+        // Script báo sai mã (mã vừa bị đổi): khóa lại máy này
+        function lockIfCodeRejected(message) {
+            if (!/Sai mã|caiDat/i.test(message || '')) return false;
+            const c = getDriveConfig();
+            storageSet(DRIVE_UPLOAD_KEY, { url: c.url, code: '', verified: false });
+            releaseSharedStt();
+            updateTopDriveBadge();
+            showLockScreen('Mã truy cập đã được quản lý đổi. Nhập mã mới để tiếp tục.');
+            return true;
         }
 
         function setDriveSettingsStatus(type, html) {
@@ -3904,8 +3992,7 @@
 
         function setDriveVerified(verified) {
             const c = getDriveConfig();
-            // Đang dùng kết nối mặc định: chỉ ghi trạng thái, không chép mã vào máy (để đổi mã mặc định sau này vẫn áp dụng)
-            storageSet(DRIVE_UPLOAD_KEY, c.isDefault ? { verified } : { url: c.url, code: c.code, verified });
+            storageSet(DRIVE_UPLOAD_KEY, { url: c.url, code: c.code, verified });
         }
 
         // Giải thích dễ hiểu cho các lỗi thường gặp
@@ -3923,7 +4010,9 @@
             try { localStorage.removeItem(DRIVE_UPLOAD_KEY); } catch (e) {}
             releaseSharedStt();
             refreshDriveModalUI();
-            setDriveSettingsStatus('info', 'Đã xóa cài đặt kết nối trên trình duyệt này.');
+            closeSaveDriveModal();
+            updateTopDriveBadge();
+            showLockScreen('Đã khóa trang trên máy này.', true);
         }
 
         // Gửi yêu cầu tới Apps Script. Dùng text/plain để tránh lỗi CORS (không cần preflight).
@@ -4008,7 +4097,7 @@
                 if (d.sharedStt && d.nextStt) applySharedStt(d.nextStt);
                 else releaseSharedStt();
                 if (!document.getElementById('saveDriveModal').classList.contains('hidden')) refreshDriveModalUI();
-            } catch (e) { /* mất mạng: giữ nguyên STT đang có */ }
+            } catch (e) { lockIfCodeRejected(e.message); /* mất mạng: giữ nguyên, không khóa */ }
         }
 
         function bumpFileOrderNumber() {
@@ -4103,7 +4192,7 @@
                     <div class="text-[11px] mt-1.5 opacity-80">STT đã tăng lên ${esc(document.getElementById('fileOrderNum').value)} cho hợp đồng tiếp theo.</div>`);
                 showToast('Đã lưu hợp đồng lên Google Drive!');
             } catch (e) {
-                if (/Sai mã|caiDat/i.test(e.message)) setDriveVerified(false);
+                if (/Sai mã|caiDat/i.test(e.message)) { setDriveVerified(false); closeSaveDriveModal(); lockIfCodeRejected(e.message); }
                 downloadBlob(blob, fileName);
                 copyGeneratedFileName(true);
                 showDriveResult('err', `<div class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa lưu được lên Drive</div>
